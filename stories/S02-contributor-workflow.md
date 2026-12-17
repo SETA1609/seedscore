@@ -1,6 +1,6 @@
 # S02: Contributor workflow
 
-_Last updated: 2026-12-17T13:31:31Z_
+_Last updated: 2026-12-17T13:39:48Z_
 
 Status: in-progress
 
@@ -18,3 +18,4 @@ their age, tracked issues and a predictable commit workflow.
 - [TW_S02_I05](../issues/closed/TW_S02_I05-issue-status-by-folder.md): Track issue status by folder only
 - [DO_S02_I06](../issues/closed/DO_S02_I06-python-devops-tooling.md): Write CI and DevOps tooling in Python
 - [DO_S02_I07](../issues/open/DO_S02_I07-github-actions-ci.md): Run the checks in GitHub Actions
+- [PO_S02_I09](../issues/open/PO_S02_I09-vision-mission-roadmap.md): Vision, mission and roadmap from the project plan
