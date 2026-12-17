@@ -116,7 +116,21 @@ impl Track {
     /// Check that every pitch and velocity is a valid MIDI value (0..=127).
     /// Returns the first problem found.
     pub fn validate(&self) -> Result<(), ValidationError> {
-        // Stub: implemented in the next commit. Validation tests are red here.
+        for (note_index, note) in self.pattern.notes.iter().enumerate() {
+            let checked_fields = [
+                (MidiField::Pitch, note.pitch),
+                (MidiField::Velocity, Some(note.velocity)),
+            ];
+            for (field, maybe_value) in checked_fields {
+                if let Some(value) = maybe_value.filter(|value| *value > MIDI_MAX_VALUE) {
+                    return Err(ValidationError {
+                        note_index,
+                        field,
+                        invalid_value: value,
+                    });
+                }
+            }
+        }
         Ok(())
     }
 }
