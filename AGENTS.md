@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-12-17T13:27:23Z_
+_Last updated: 2026-12-17T13:31:50Z_
 
 Rules for any contributor, human or AI agent, working in this repository.
 Read this file before changing code. The rules apply to new code and to
@@ -43,10 +43,13 @@ code you touch.
 ## 5. Checks before every commit
 
 ```sh
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test          # includes the documentation convention checks
+python3 tools/check.py
 ```
+
+It runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
+`cargo test`, the documentation conventions check
+(`tools/check_docs.py`) and the Python tool tests, and prints a summary.
+CI runs the same command.
 
 ## 6. AI-assisted work: at least four commits per change
 
@@ -99,7 +102,8 @@ not.
   date and time **in UTC**, with the `Z` suffix (for example
   `_Last updated: 2026-12-17T13:25:00Z_`). Never use local time. Update it
   whenever you change the file's content, so readers can spot a stale
-  page. Get the value with `date -u +%Y-%m-%dT%H:%M:%SZ`.
+  page. Run `python3 tools/timestamp.py FILE.md ...` to set it, or
+  `python3 tools/timestamp.py` to print the current value.
 - **Theory:** when the code introduces a concept or pattern a junior
   contributor may not know (a state machine, a data structure, a protocol,
   a library idiom), add or update a short explainer in `docs/theory/`: what
@@ -146,6 +150,20 @@ Reason: done|deferred|not-doing - why       (closed issues only)
 ## Proposal
 ```
 
-`tests/documentation_conventions.rs` enforces the timestamp rule, the issue
+`tools/check_docs.py` enforces the timestamp rule, the issue
 ID scheme, the folder-is-the-status rule, stories on the roadmap and the
 single-plan rule.
+
+## 10. CI and DevOps tooling is Python
+
+- Every CI, DevOps and repository-maintenance tool (checks, scripts,
+  automation, release helpers) is written in **Python 3**, standard library
+  only unless a dependency is agreed, and lives in `tools/`.
+- Not shell scripts, not Rust. CI configuration files (such as a GitHub
+  Actions workflow) only install toolchains and call a Python tool; the
+  logic stays in Python.
+- Rust is for the library and its tests in `tests/`.
+- Each tool has a module docstring with usage, follows rules 1 to 3 (names,
+  constants and enums, state machines), and has `unittest` tests in
+  `tools/tests/`.
+- See `docs/tooling.md` for the current tools.

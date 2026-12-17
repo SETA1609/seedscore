@@ -1,6 +1,6 @@
 # Roadmap, stories and issues
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:31:50Z_
 
 ## The idea
 
@@ -38,4 +38,4 @@ git log --oneline --grep DE_S05_I01
 - `stories/SNN-*.md`: one story each, listing its issues.
 - `issues/open/` and `issues/closed/`: one file per issue.
 - `docs/roles.md`: role codes.
-- `tests/documentation_conventions.rs`: checks that all of the above agree.
+- `tools/check_docs.py`: checks that all of the above agree.

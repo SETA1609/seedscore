@@ -1,6 +1,6 @@
 # Roles
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:31:50Z_
 
 Every issue is owned by one role. The role code is the first part of the
 issue ID (`DE` in `DE_S01_I01`) and of commit subjects. One person or agent
@@ -8,7 +8,7 @@ can act in several roles; the code says what kind of work it is, not who
 does it.
 
 To add a role, add a row to this table. The code is two or three uppercase
-letters and must be unique. `tests/documentation_conventions.rs` reads the
+letters and must be unique. `tools/check_docs.py` reads the
 first column of this table.
 
 | Code | Role | Typical work |
