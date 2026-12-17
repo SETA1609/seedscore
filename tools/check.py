@@ -56,11 +56,18 @@ CHECK_COMMANDS = (
 
 
 def run_check(check_command: CheckCommand) -> bool:
-    raise NotImplementedError  # implemented in the next commit
+    print(f"==> {check_command.check_name}: {' '.join(check_command.command_line)}", flush=True)
+    completed_process = subprocess.run(check_command.command_line, cwd=REPOSITORY_ROOT)
+    return completed_process.returncode == 0
 
 
 def main() -> int:
-    raise NotImplementedError  # implemented in the next commit
+    check_results = [(check_command, run_check(check_command)) for check_command in CHECK_COMMANDS]
+    print("\nSummary:")
+    for check_command, check_passed in check_results:
+        print(f"  {PASSED_LABEL if check_passed else FAILED_LABEL}  {check_command.check_name}")
+    all_checks_passed = all(check_passed for _, check_passed in check_results)
+    return 0 if all_checks_passed else 1
 
 
 if __name__ == "__main__":
