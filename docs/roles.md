@@ -1,6 +1,6 @@
 # Roles
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 Every issue is owned by one role. The role code is the first part of the
 issue ID (`DE` in `DE_S01_I01`) and of commit subjects. One person or agent

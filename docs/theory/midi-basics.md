@@ -1,6 +1,6 @@
 # MIDI basics
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 MIDI is the standard way instruments and software describe notes as numbers.
 We borrow two of its values.

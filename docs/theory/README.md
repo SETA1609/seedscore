@@ -1,6 +1,6 @@
 # Theory
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 Short explainers of the ideas this codebase relies on, written for
 contributors who are new to them. Each page says what the idea is, why we use

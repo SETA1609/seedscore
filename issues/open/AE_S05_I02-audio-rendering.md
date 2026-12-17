@@ -1,6 +1,6 @@
 # AE_S05_I02: Render audio (WAV, later MP3)
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 Status: open
 Opened: 2026-12-17

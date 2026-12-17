@@ -1,6 +1,6 @@
 # seedscore documentation
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 - [Architecture](architecture.md): modules, data flow and the determinism contract.
 - [Data model](data-model.md): notes, patterns, tracks, ticks and validation.

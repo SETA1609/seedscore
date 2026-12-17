@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 The roadmap orders the stories. Each story lists its issues; each issue is
 a file in `issues/open/` or `issues/closed/`.

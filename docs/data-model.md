@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17T13:23:23Z_
 
 ## Time
 
