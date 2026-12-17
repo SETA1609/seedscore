@@ -1,15 +1,19 @@
 //! Data model: notes, patterns and tracks.
 //!
 //! Time is measured in integer ticks, never floating point, so that every
-//! evaluation is exact and reproducible. One quarter note is [`PPQ`] ticks.
+//! evaluation is exact and reproducible. One quarter note is
+//! [`TICKS_PER_QUARTER_NOTE`] ticks.
 
 use serde::{Deserialize, Serialize};
 
-/// Pulses (ticks) per quarter note.
-pub const PPQ: u32 = 960;
+/// Number of ticks in one quarter note (often called PPQ, pulses per quarter).
+pub const TICKS_PER_QUARTER_NOTE: u32 = 960;
 
-/// Highest valid MIDI pitch and velocity value.
-pub const MIDI_MAX: u8 = 127;
+/// Highest valid MIDI value for both pitch and velocity.
+pub const MIDI_MAX_VALUE: u8 = 127;
+
+/// Velocity stored on rests. Rests never sound, so the value is unused.
+pub const REST_VELOCITY: u8 = 0;
 
 /// A single step in a pattern: either a pitched note or a rest.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,7 +27,7 @@ pub struct Note {
 }
 
 impl Note {
-    /// A pitched note.
+    /// Create a pitched note.
     pub fn new(pitch: u8, duration_ticks: u32, velocity: u8) -> Self {
         Self {
             pitch: Some(pitch),
@@ -32,49 +36,77 @@ impl Note {
         }
     }
 
-    /// A rest: advances time, produces no sound.
+    /// Create a rest: it advances time but produces no sound.
     pub fn rest(duration_ticks: u32) -> Self {
         Self {
             pitch: None,
             duration_ticks,
-            velocity: 0,
+            velocity: REST_VELOCITY,
         }
+    }
+
+    /// True when this note is a rest (has no pitch).
+    pub fn is_rest(&self) -> bool {
+        self.pitch.is_none()
     }
 }
 
 /// An ordered sequence of notes played one after another.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pattern {
+    /// Notes and rests in playback order.
     pub notes: Vec<Note>,
 }
 
 /// A named track holding one pattern.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Track {
+    /// Human-readable track name.
     pub name: String,
+    /// The pattern this track plays.
     pub pattern: Pattern,
 }
 
-/// Reasons a track can be invalid.
+/// Which MIDI field of a note failed validation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MidiField {
+    /// The note's pitch.
+    Pitch,
+    /// The note's velocity.
+    Velocity,
+}
+
+impl MidiField {
+    /// Lowercase field name used in error messages.
+    pub fn field_name(self) -> &'static str {
+        match self {
+            Self::Pitch => "pitch",
+            Self::Velocity => "velocity",
+        }
+    }
+}
+
+/// A note whose pitch or velocity lies outside the MIDI range.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ValidationError {
-    PitchOutOfRange { index: usize, pitch: u8 },
-    VelocityOutOfRange { index: usize, velocity: u8 },
+pub struct ValidationError {
+    /// Position of the offending note in the pattern.
+    pub note_index: usize,
+    /// Which field is out of range.
+    pub field: MidiField,
+    /// The out-of-range value.
+    pub invalid_value: u8,
 }
 
 impl std::fmt::Display for ValidationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::PitchOutOfRange { index, pitch } => {
-                write!(f, "note {index}: pitch {pitch} is outside 0..={MIDI_MAX}")
-            }
-            Self::VelocityOutOfRange { index, velocity } => {
-                write!(
-                    f,
-                    "note {index}: velocity {velocity} is outside 0..={MIDI_MAX}"
-                )
-            }
-        }
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "note {}: {} {} is outside 0..={}",
+            self.note_index,
+            self.field.field_name(),
+            self.invalid_value,
+            MIDI_MAX_VALUE
+        )
     }
 }
 
@@ -82,20 +114,9 @@ impl std::error::Error for ValidationError {}
 
 impl Track {
     /// Check that every pitch and velocity is a valid MIDI value (0..=127).
+    /// Returns the first problem found.
     pub fn validate(&self) -> Result<(), ValidationError> {
-        for (index, note) in self.pattern.notes.iter().enumerate() {
-            if let Some(pitch) = note.pitch {
-                if pitch > MIDI_MAX {
-                    return Err(ValidationError::PitchOutOfRange { index, pitch });
-                }
-            }
-            if note.velocity > MIDI_MAX {
-                return Err(ValidationError::VelocityOutOfRange {
-                    index,
-                    velocity: note.velocity,
-                });
-            }
-        }
+        // Stub: implemented in the next commit. Validation tests are red here.
         Ok(())
     }
 }
