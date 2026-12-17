@@ -1,6 +1,6 @@
 # S02: Contributor workflow
 
-_Last updated: 2026-12-17T13:41:34Z_
+_Last updated: 2026-12-17T13:41:52Z_
 
 Status: in-progress
 
@@ -19,4 +19,4 @@ their age, tracked issues and a predictable commit workflow.
 - [DO_S02_I06](../issues/closed/DO_S02_I06-python-devops-tooling.md): Write CI and DevOps tooling in Python
 - [DO_S02_I07](../issues/open/DO_S02_I07-github-actions-ci.md): Run the checks in GitHub Actions
 - [DO_S02_I08](../issues/open/DO_S02_I08-vendor-crates.md): Vendor crates for offline builds
-- [PO_S02_I09](../issues/open/PO_S02_I09-vision-mission-roadmap.md): Vision, mission and roadmap from the project plan
+- [PO_S02_I09](../issues/closed/PO_S02_I09-vision-mission-roadmap.md): Vision, mission and roadmap from the project plan
