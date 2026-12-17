@@ -1,17 +1,48 @@
 # Roadmap
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:41:34Z_
 
-The roadmap orders the stories. Each story lists its issues; each issue is
-a file in `issues/open/` or `issues/closed/`.
+## Project goal
 
-| Order | Story | Status |
-| --- | --- | --- |
-| 1 | [S01 Engine foundation](../stories/S01-engine-foundation.md) | done |
-| 2 | [S02 Contributor workflow](../stories/S02-contributor-workflow.md) | in progress |
-| 3 | [S03 Multi-track mixing](../stories/S03-multi-track-mixing.md) | next |
-| 4 | [S04 Seeded variation](../stories/S04-seeded-variation.md) | planned |
-| 5 | [S05 Export](../stories/S05-export.md) | planned |
-| 6 | [S06 Interactive interfaces](../stories/S06-interactive-interfaces.md) | planned |
+Build a **deterministic, headless-first music sequencing, mixing and
+generation engine in Rust**. Humans and AI agents create tracks, mix them
+into songs and render the results through a REPL, pure data files or an
+MCP agent. A future visual DAW is a separate project that uses this engine
+as a library. Why and how: [vision](vision.md), [mission](mission.md).
 
-Not yet filed as stories: scripting and a GUI.
+## Hard criterion
+
+The engine produces **bit-for-bit identical output** against golden
+vectors whenever the same script, data file or MCP request is evaluated
+with the same seed, data packs and mix settings. Verified outputs are
+symbolic: internal sequence state, mixed timeline, MIDI event lists and
+JSON timelines. Mixing (levels, panning, simple automation) is part of the
+deterministic core.
+
+## Constraints
+
+- The guideline test machine has **no sound hardware**: tests use symbolic
+  outputs only. WAV/MP3 rendering is developed and tested elsewhere.
+- It has **no internet**: all crates are vendored (DO_S02_I08).
+
+## Stories
+
+Each story lists its issues; each issue is a file in `issues/open/` or
+`issues/closed/`.
+
+| Order | Story | Status | Outcome |
+| --- | --- | --- | --- |
+| 1 | [S01 Engine foundation](../stories/S01-engine-foundation.md) | done | Core types and a deterministic single-track evaluator |
+| 2 | [S02 Contributor workflow](../stories/S02-contributor-workflow.md) | in progress | Rules, docs, Python tooling, CI, vendored crates |
+| 3 | [S03 Multi-track and mixing](../stories/S03-multi-track-and-mixing.md) | next | Songs with volume, pan, mute and solo |
+| 4 | [S04 Data loader](../stories/S04-data-loader.md) | planned | Songs from JSON/YAML with schemas and data packs |
+| 5 | [S05 Exporters](../stories/S05-exporters.md) | planned | MIDI, JSON timeline, text score, game timeline |
+| 6 | [S06 Seeds and generation](../stories/S06-seeds-and-generation.md) | planned | Seeded RNG and generative helpers |
+| 7 | [S07 Interfaces](../stories/S07-interfaces.md) | planned | Scripting, REPL and MCP tools |
+| 8 | [S08 Stable library API](../stories/S08-stable-library-api.md) | planned | A versioned API for external consumers |
+| 9 | [S09 Audio rendering](../stories/S09-audio-rendering.md) | planned | Offline WAV and MP3, outside guideline tests |
+
+## Out of scope
+
+A visual DAW with real-time playback, a visual mixer and plugin hosting:
+that is a separate consumer project.

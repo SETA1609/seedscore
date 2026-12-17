@@ -195,12 +195,20 @@ def check_issue_against_folder(issue_folder: IssueFolder, file_contents: str) ->
 
 def check_story_status(file_contents: str) -> str | None:
     """Return a problem description, or None if the story has a known status."""
-    raise NotImplementedError  # implemented in the next commit
+    status_value = _find_prefixed_value(file_contents, STATUS_PREFIX)
+    known_status_labels = [story_status.value for story_status in StoryStatus]
+    if status_value in known_status_labels:
+        return None
+    return f"story needs `Status:` with one of {', '.join(known_status_labels)}"
 
 
 def find_missing_required_documents(repository_root: Path) -> list[str]:
     """Required product documents that do not exist, as relative paths."""
-    raise NotImplementedError  # implemented in the next commit
+    return [
+        document_path
+        for document_path in REQUIRED_DOCUMENT_PATHS
+        if not (repository_root / document_path).is_file()
+    ]
 
 
 def read_known_role_codes(repository_root: Path) -> set[str]:
@@ -250,6 +258,9 @@ def _relative(path: Path, repository_root: Path) -> str:
 def collect_violations(repository_root: Path) -> list[str]:
     """Run every documentation check and return all problems found."""
     violations: list[str] = []
+
+    for missing_document_path in find_missing_required_documents(repository_root):
+        violations.append(f"{missing_document_path}: required document is missing")
 
     for markdown_path in collect_markdown_files(repository_root):
         problem = check_timestamp(markdown_path.read_text(encoding="utf-8"))
@@ -314,6 +325,11 @@ def collect_violations(repository_root: Path) -> list[str]:
 
     if issue_count == 0:
         violations.append("no issue files found")
+
+    for story_file in story_files:
+        story_problem = check_story_status(story_file.file_contents)
+        if story_problem:
+            violations.append(f"{STORIES_DIRECTORY}/{story_file.file_name}: {story_problem}")
 
     roadmap_path = repository_root / ROADMAP_DOCUMENT_PATH
     roadmap_document = roadmap_path.read_text(encoding="utf-8") if roadmap_path.exists() else ""
