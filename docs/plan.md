@@ -1,38 +1,40 @@
-# Plan: Issue status is the folder
+# Plan: CI and DevOps tooling in Python
 
-_Last updated: 2026-12-17T13:26:40Z_
+_Last updated: 2026-12-17T13:29:50Z_
 
-Issue: TW_S02_I05
+Issue: DO_S02_I06
 
 ## Problem
 
-Each issue file has a `Status:` line that repeats what its folder already
-says (`issues/open/` or `issues/closed/`). Two sources of truth can
-disagree, and moving a file is the action that should close an issue.
+Repository tooling is spread across languages: the documentation
+conventions check is a Rust integration test, and the timestamp is
+produced with a shell `date` command. The maintainer wants all CI and
+DevOps tooling in Python, with Rust reserved for the library and its tests.
 
 ## Goal
 
-The folder is the only source of truth for an issue's state:
-
-- a file in `issues/open/` is open;
-- a file in `issues/closed/` is closed.
+- CI and DevOps tooling lives in `tools/` and is written in Python 3,
+  standard library only.
+- Rust tests cover only the library (`tests/engine.rs`).
 
 ## Design
 
-- Remove the `Status:` line from every issue and from the template.
-- Closed issues keep a `Reason:` line whose first word is the kind of
-  closing, so they stay distinguishable:
-  `Reason: done - delivered in PR 1`, `Reason: deferred - ...`,
-  `Reason: not-doing - ...`.
-- Open issues have neither `Status:` nor `Reason:`.
-- Story issue lists drop the "(open)" / "(done)" notes; the link path
-  shows the folder.
-- `tests/documentation_conventions.rs`: replace the status-versus-folder
-  check with: no issue has a `Status:` line; closed issues have a
-  `Reason:` starting with done, deferred or not-doing; open issues have
-  no `Reason:`.
-- Stories keep their own `Status:` line; they do not move between folders.
+- `tools/check_docs.py`: a Python port of
+  `tests/documentation_conventions.rs` (timestamps, issue IDs, roles,
+  stories, roadmap, folder-is-status, single plan). Exits non-zero with a
+  list of violations.
+- `tools/timestamp.py`: prints the current UTC timestamp; with file
+  arguments, rewrites their `_Last updated:_` line.
+- `tools/check.py`: the one command to run before committing and in CI:
+  `cargo fmt --check`, `cargo clippy`, `cargo test`, the docs check and
+  the Python unit tests.
+- `tools/tests/`: `unittest` tests for the tools.
+- Remove `tests/documentation_conventions.rs`.
+- AGENTS.md: rule that CI/DevOps tooling is Python; section 5 points at
+  `python3 tools/check.py`.
+- New open issue DO_S02_I07 for a GitHub Actions workflow that runs
+  `tools/check.py`.
 
 ## Out of scope
 
-Renaming the `open` and `closed` folders.
+Writing the CI workflow itself (DO_S02_I07).
