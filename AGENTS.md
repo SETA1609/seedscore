@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:23:33Z_
 
 Rules for any contributor, human or AI agent, working in this repository.
 Read this file before changing code. The rules apply to new code and to
@@ -95,8 +95,11 @@ not.
   the data model changes.
 - Every public item has a doc comment.
 - **Timestamps:** every Markdown file starts with its `# Title`, then a
-  blank line, then `_Last updated: YYYY-MM-DD_`. Update the date whenever
-  you change the file's content, so readers can spot a stale page.
+  blank line, then `_Last updated: YYYY-MM-DDTHH:MM:SSZ_`: an ISO 8601
+  date and time **in UTC**, with the `Z` suffix (for example
+  `_Last updated: 2026-12-17T13:25:00Z_`). Never use local time. Update it
+  whenever you change the file's content, so readers can spot a stale
+  page. Get the value with `date -u +%Y-%m-%dT%H:%M:%SZ`.
 - **Theory:** when the code introduces a concept or pattern a junior
   contributor may not know (a state machine, a data structure, a protocol,
   a library idiom), add or update a short explainer in `docs/theory/`: what
@@ -129,7 +132,7 @@ Template:
 ```markdown
 # ROLE_SNN_INN: Short title
 
-_Last updated: YYYY-MM-DD_
+_Last updated: YYYY-MM-DDTHH:MM:SSZ_
 
 Status: open | done | deferred | not-doing
 Opened: YYYY-MM-DD
