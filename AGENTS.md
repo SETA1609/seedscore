@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-12-17T13:23:33Z_
+_Last updated: 2026-12-17T13:27:23Z_
 
 Rules for any contributor, human or AI agent, working in this repository.
 Read this file before changing code. The rules apply to new code and to
@@ -121,10 +121,13 @@ Issues are tracked as Markdown files in `issues/`, not only in GitHub.
     (the next free number, whatever the role).
 - Issue files are named `ROLE_SNN_INN-short-title.md` (lowercase slug),
   and the story file lists the issue ID.
+- **The folder is the status.** A file in `issues/open/` is open; a file
+  in `issues/closed/` is closed. Issue files have no `Status:` line.
 - When an issue is **done**, **deferred** or **no longer planned**,
-  `git mv` it to `issues/closed/`, set its status, add `Closed:` and a
-  `Reason:` line, and update its timestamp. Close it in the same PR that
-  finishes the work.
+  `git mv` it to `issues/closed/`, add `Closed:` and a `Reason:` line whose
+  first word is `done`, `deferred` or `not-doing` (for example
+  `Reason: done - delivered in PR 7`), and update its timestamp. Close it
+  in the same PR that finishes the work.
 - A deferred issue that becomes active again moves back to `issues/open/`.
 
 Template:
@@ -134,10 +137,9 @@ Template:
 
 _Last updated: YYYY-MM-DDTHH:MM:SSZ_
 
-Status: open | done | deferred | not-doing
 Opened: YYYY-MM-DD
-Closed: YYYY-MM-DD        (closed issues only)
-Reason: why it was closed (closed issues only)
+Closed: YYYY-MM-DD                          (closed issues only)
+Reason: done|deferred|not-doing - why       (closed issues only)
 
 ## Problem
 
@@ -145,5 +147,5 @@ Reason: why it was closed (closed issues only)
 ```
 
 `tests/documentation_conventions.rs` enforces the timestamp rule, the issue
-ID scheme, issue status and folder, stories on the roadmap and the
+ID scheme, the folder-is-the-status rule, stories on the roadmap and the
 single-plan rule.
