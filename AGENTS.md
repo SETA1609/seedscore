@@ -45,7 +45,7 @@ code you touch.
 ```sh
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-cargo test
+cargo test          # includes the documentation convention checks
 ```
 
 ## 6. AI-assisted work: at least four commits per change
@@ -84,3 +84,41 @@ not.
 - Design notes live in `docs/`. Update the relevant page when behaviour or
   the data model changes.
 - Every public item has a doc comment.
+- **Timestamps:** every Markdown file starts with its `# Title`, then a
+  blank line, then `_Last updated: YYYY-MM-DD_`. Update the date whenever
+  you change the file's content, so readers can spot a stale page.
+- **Theory:** when the code introduces a concept or pattern a junior
+  contributor may not know (a state machine, a data structure, a protocol,
+  a library idiom), add or update a short explainer in `docs/theory/`: what
+  it is, why we use it, where it is in the code.
+
+## 9. Issues
+
+Issues are tracked as Markdown files in `issues/`, not only in GitHub.
+
+- New work gets a file in `issues/open/` named `NNNN-short-title.md`,
+  numbered after the highest existing issue in either folder.
+- When an issue is **done**, **deferred** or **no longer planned**,
+  `git mv` it to `issues/closed/`, set its status, add `Closed:` and a
+  `Reason:` line, and update its timestamp. Close it in the same PR that
+  finishes the work.
+- A deferred issue that becomes active again moves back to `issues/open/`.
+
+Template:
+
+```markdown
+# Issue NNNN: Short title
+
+_Last updated: YYYY-MM-DD_
+
+Status: open | done | deferred | not-doing
+Opened: YYYY-MM-DD
+Closed: YYYY-MM-DD        (closed issues only)
+Reason: why it was closed (closed issues only)
+
+## Problem
+
+## Proposal
+```
+
+`tests/documentation_conventions.rs` enforces the timestamp and issue rules.
