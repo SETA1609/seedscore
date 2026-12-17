@@ -1,4 +1,4 @@
-# Issue 0002: Contributor rules, docs, issues and theory
+# TW_S02_I01: Contributor rules, docs, issues and theory
 
 _Last updated: 2026-12-17_
 
@@ -14,5 +14,5 @@ follow-up work was not tracked in the repository.
 
 ## Outcome
 
-See `AGENTS.md`, `docs/plans/0001-agent-rules-and-naming-refactor.md` and
-`docs/plans/0002-issues-timestamps-theory.md`.
+See `AGENTS.md`, `docs/theory/` and the PR 1 commit history. The
+per-change plans that described this work were retired by TW_S02_I03.

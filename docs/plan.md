@@ -40,9 +40,9 @@ Issue: TW_S02_I03
   | (this change) | TW_S02_I03 | S02 Contributor workflow |
   | 0003 multi-track and mixing | AE_S03_I01 | S03 Multi-track mixing |
   | 0004 seeded variation | SE_S04_I01 | S04 Seeded variation |
-  | 0005 MIDI export | SE_S05_I01 | S05 Export |
+  | 0005 MIDI export | DE_S05_I01 | S05 Export |
   | 0008 audio rendering | AE_S05_I02 | S05 Export |
-  | 0007 REPL and MCP | SE_S06_I01 | S06 Interactive interfaces |
+  | 0007 REPL and MCP | AI_S06_I01 | S06 Interactive interfaces |
 
 - A theory note explains roadmap, stories and issues.
 

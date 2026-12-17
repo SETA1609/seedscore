@@ -1,4 +1,4 @@
-# Issue 0007: REPL and MCP interface for humans and agents
+# AI_S06_I01: REPL and MCP interface for humans and agents
 
 _Last updated: 2026-12-17_
 

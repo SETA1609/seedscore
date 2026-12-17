@@ -1,4 +1,4 @@
-# Issue 0004: Seeded, reproducible variation
+# SE_S04_I01: Seeded, reproducible variation
 
 _Last updated: 2026-12-17_
 

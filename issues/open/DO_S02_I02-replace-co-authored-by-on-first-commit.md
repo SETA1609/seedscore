@@ -1,4 +1,4 @@
-# Issue 0006: Replace the Co-Authored-By trailer on the first commit
+# DO_S02_I02: Replace the Co-Authored-By trailer on the first commit
 
 _Last updated: 2026-12-17_
 

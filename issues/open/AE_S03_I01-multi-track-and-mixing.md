@@ -1,4 +1,4 @@
-# Issue 0003: Multiple tracks with volume and pan mixing
+# AE_S03_I01: Multiple tracks with volume and pan mixing
 
 _Last updated: 2026-12-17_
 

@@ -2,11 +2,16 @@
 
 _Last updated: 2026-12-17_
 
-Each item links to its issue in `issues/`, which holds the details.
+The roadmap orders the stories. Each story lists its issues; each issue is
+a file in `issues/open/` or `issues/closed/`.
 
-1. **Foundation (done):** single track, tick-based model, pure `evaluate`,
-   JSON export, golden tests. Issue 0001.
-2. **Contributor rules (done):** AGENTS.md, docs, issues, theory. Issue 0002.
-3. **Next:** multiple tracks and volume/pan mixing. Issue 0003.
-4. **Later:** seeded variation (0004), MIDI export (0005), REPL/MCP
-   interface (0007), audio rendering (0008); scripting and GUI not yet filed.
+| Order | Story | Status |
+| --- | --- | --- |
+| 1 | [S01 Engine foundation](../stories/S01-engine-foundation.md) | done |
+| 2 | [S02 Contributor workflow](../stories/S02-contributor-workflow.md) | in progress |
+| 3 | [S03 Multi-track mixing](../stories/S03-multi-track-mixing.md) | next |
+| 4 | [S04 Seeded variation](../stories/S04-seeded-variation.md) | planned |
+| 5 | [S05 Export](../stories/S05-export.md) | planned |
+| 6 | [S06 Interactive interfaces](../stories/S06-interactive-interfaces.md) | planned |
+
+Not yet filed as stories: scripting and a GUI.

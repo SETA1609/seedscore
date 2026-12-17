@@ -1,4 +1,4 @@
-# Issue 0001: Deterministic engine foundation
+# SE_S01_I01: Deterministic engine foundation
 
 _Last updated: 2026-12-17_
 
@@ -14,4 +14,4 @@ track described as data, evaluated into timed events the same way every run.
 
 ## Outcome
 
-See `docs/architecture.md` and `docs/plans/`.
+See `docs/architecture.md` and the PR 1 commit history.

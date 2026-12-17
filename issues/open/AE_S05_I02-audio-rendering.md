@@ -1,4 +1,4 @@
-# Issue 0008: Render audio (WAV, later MP3)
+# AE_S05_I02: Render audio (WAV, later MP3)
 
 _Last updated: 2026-12-17_
 
