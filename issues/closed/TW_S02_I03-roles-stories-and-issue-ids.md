@@ -1,11 +1,10 @@
 # TW_S02_I03: Roles, stories and role-based issue IDs
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
-Status: done
 Opened: 2026-12-17
 Closed: 2026-12-17
-Reason: Delivered in PR 1 (docs/roles.md, stories/, ROLE_SNN_INN issue names, single docs/plan.md, convention tests).
+Reason: done - delivered in PR 1 (docs/roles.md, stories/, ROLE_SNN_INN issue names, single docs/plan.md, convention tests).
 
 ## Problem
 

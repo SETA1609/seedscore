@@ -1,6 +1,6 @@
 # S01: Engine foundation
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
 Status: done
 
@@ -11,4 +11,4 @@ events identically on every run.
 
 ## Issues
 
-- [SE_S01_I01](../issues/closed/SE_S01_I01-engine-foundation.md): Deterministic engine foundation (done)
+- [SE_S01_I01](../issues/closed/SE_S01_I01-engine-foundation.md): Deterministic engine foundation

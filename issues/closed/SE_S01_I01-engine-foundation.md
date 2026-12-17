@@ -1,11 +1,10 @@
 # SE_S01_I01: Deterministic engine foundation
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
-Status: done
 Opened: 2026-12-17
 Closed: 2026-12-17
-Reason: Delivered in PR 1 (tick-based model, pure evaluate, JSON export, golden tests).
+Reason: done - delivered in PR 1 (tick-based model, pure evaluate, JSON export, golden tests).
 
 ## Problem
 

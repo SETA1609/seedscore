@@ -1,11 +1,10 @@
 # TW_S02_I01: Contributor rules, docs, issues and theory
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
-Status: done
 Opened: 2026-12-17
 Closed: 2026-12-17
-Reason: Delivered in PR 1 (AGENTS.md, docs/, issues/, docs/theory/, conventions test).
+Reason: done - delivered in PR 1 (AGENTS.md, docs/, issues/, docs/theory/, conventions test).
 
 ## Problem
 

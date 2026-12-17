@@ -1,8 +1,7 @@
 # SE_S04_I01: Seeded, reproducible variation
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
-Status: open
 Opened: 2026-12-17
 
 ## Problem

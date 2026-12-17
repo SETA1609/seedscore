@@ -1,6 +1,6 @@
 # S03: Multi-track mixing
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
 Status: planned
 
@@ -11,4 +11,4 @@ into one deterministic event list.
 
 ## Issues
 
-- [AE_S03_I01](../issues/open/AE_S03_I01-multi-track-and-mixing.md): Multiple tracks with volume and pan mixing (open)
+- [AE_S03_I01](../issues/open/AE_S03_I01-multi-track-and-mixing.md): Multiple tracks with volume and pan mixing

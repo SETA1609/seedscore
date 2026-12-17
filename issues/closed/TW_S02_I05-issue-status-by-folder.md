@@ -1,9 +1,10 @@
 # TW_S02_I05: Track issue status by folder only
 
-_Last updated: 2026-12-17T13:26:40Z_
+_Last updated: 2026-12-17T13:27:07Z_
 
-Status: open
 Opened: 2026-12-17
+Closed: 2026-12-17
+Reason: done - delivered in PR 1 (Status: lines removed; the folder is the status, enforced by the conventions test).
 
 ## Problem
 
