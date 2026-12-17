@@ -9,7 +9,8 @@ Rules checked:
   existing story; story and issue numbers are unique;
 - the issue folder is the only status: no `Status:` line, open issues have
   no `Reason:`, closed issues have `Reason: done|deferred|not-doing - ...`;
-- every story is linked from docs/roadmap.md;
+- every story is linked from docs/roadmap.md and has a known `Status:`;
+- the product documents (vision, mission, roadmap, roles) exist;
 - the retired docs/plans/ folder does not exist (one plan per branch).
 
 Usage: python3 tools/check_docs.py [REPOSITORY_ROOT]
@@ -37,6 +38,14 @@ ISSUES_DIRECTORY = "issues"
 STORIES_DIRECTORY = "stories"
 ROLES_DOCUMENT_PATH = "docs/roles.md"
 ROADMAP_DOCUMENT_PATH = "docs/roadmap.md"
+VISION_DOCUMENT_PATH = "docs/vision.md"
+MISSION_DOCUMENT_PATH = "docs/mission.md"
+REQUIRED_DOCUMENT_PATHS = (
+    VISION_DOCUMENT_PATH,
+    MISSION_DOCUMENT_PATH,
+    ROADMAP_DOCUMENT_PATH,
+    ROLES_DOCUMENT_PATH,
+)
 RETIRED_PLANS_DIRECTORY_PATH = "docs/plans"
 FOLDER_INDEX_FILE_NAME = "README.md"
 SKIPPED_DIRECTORY_NAMES = frozenset({"target", ".git", "__pycache__"})
@@ -58,6 +67,17 @@ class IssueFolder(enum.Enum):
 class ClosingKind(enum.Enum):
     """Why a closed issue was closed: the first word of its `Reason:` line."""
 
+    DONE = "done"
+    DEFERRED = "deferred"
+    NOT_DOING = "not-doing"
+
+
+class StoryStatus(enum.Enum):
+    """Allowed values of a story's `Status:` line. Stories do not move
+    between folders, so unlike issues they state their status in the file."""
+
+    PLANNED = "planned"
+    IN_PROGRESS = "in-progress"
     DONE = "done"
     DEFERRED = "deferred"
     NOT_DOING = "not-doing"
@@ -171,6 +191,16 @@ def check_issue_against_folder(issue_folder: IssueFolder, file_contents: str) ->
             return "`Reason:` must start with done, deferred or not-doing"
         case _:
             return None
+
+
+def check_story_status(file_contents: str) -> str | None:
+    """Return a problem description, or None if the story has a known status."""
+    raise NotImplementedError  # implemented in the next commit
+
+
+def find_missing_required_documents(repository_root: Path) -> list[str]:
+    """Required product documents that do not exist, as relative paths."""
+    raise NotImplementedError  # implemented in the next commit
 
 
 def read_known_role_codes(repository_root: Path) -> set[str]:
