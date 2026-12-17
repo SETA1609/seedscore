@@ -1,5 +1,5 @@
 //! Enforces the documentation rules from AGENTS.md:
-//! - every Markdown file has a `_Last updated: YYYY-MM-DD_` line under its title;
+//! - every Markdown file has a `_Last updated: YYYY-MM-DDTHH:MM:SSZ_` (UTC) line under its title;
 //! - every issue file has a status that matches the folder it lives in;
 //! - every issue is named `ROLE_SNN_INN` with a known role and an existing story;
 //! - a branch has at most one plan, at `docs/plan.md`.
@@ -84,6 +84,47 @@ fn collect_markdown_files(directory: &Path, markdown_files: &mut Vec<PathBuf>) {
     }
 }
 
+/// Separates the date from the time in an ISO 8601 timestamp.
+const DATE_TIME_SEPARATOR: char = 'T';
+/// ISO 8601 suffix meaning the time is in UTC.
+const UTC_SUFFIX: char = 'Z';
+/// The timestamp format shown in error messages.
+const UTC_TIMESTAMP_FORMAT: &str = "YYYY-MM-DDTHH:MM:SSZ";
+
+/// True for a UTC timestamp shaped like `2026-12-17T13:25:00Z`.
+fn is_utc_timestamp(candidate_timestamp: &str) -> bool {
+    let Some(without_utc_suffix) = candidate_timestamp.strip_suffix(UTC_SUFFIX) else {
+        return false;
+    };
+    let Some((date_part, time_part)) = without_utc_suffix.split_once(DATE_TIME_SEPARATOR) else {
+        return false;
+    };
+    is_iso_date(date_part) && is_time_of_day(time_part)
+}
+
+/// True for a string shaped like `HH:MM:SS` within a 24-hour day.
+fn is_time_of_day(candidate_time: &str) -> bool {
+    let time_parts: Vec<&str> = candidate_time.split(':').collect();
+    let [hours, minutes, seconds] = time_parts.as_slice() else {
+        return false;
+    };
+    let parse_two_digits = |part: &str| {
+        (part.len() == 2 && part.chars().all(|character| character.is_ascii_digit()))
+            .then(|| part.parse::<u32>().ok())
+            .flatten()
+    };
+    match (
+        parse_two_digits(hours),
+        parse_two_digits(minutes),
+        parse_two_digits(seconds),
+    ) {
+        (Some(hour_number), Some(minute_number), Some(second_number)) => {
+            hour_number < 24 && minute_number < 60 && second_number < 60
+        }
+        _ => false,
+    }
+}
+
 /// True for a string shaped like `YYYY-MM-DD` with a plausible month and day.
 fn is_iso_date(candidate_date: &str) -> bool {
     let date_parts: Vec<&str> = candidate_date.split('-').collect();
@@ -109,13 +150,13 @@ fn check_timestamp(markdown_path: &Path) -> Result<(), String> {
         return Err("first line must be a `# Title`".to_string());
     }
     let timestamp_line = non_empty_lines.next().unwrap_or_default().trim();
-    let timestamp_date = timestamp_line
+    let timestamp_value = timestamp_line
         .strip_prefix(TIMESTAMP_PREFIX)
         .and_then(|rest| rest.strip_suffix(TIMESTAMP_SUFFIX));
-    match timestamp_date {
-        Some(date) if is_iso_date(date) => Ok(()),
+    match timestamp_value {
+        Some(timestamp) if is_utc_timestamp(timestamp) => Ok(()),
         _ => Err(format!(
-            "line after the title must be `{TIMESTAMP_PREFIX}YYYY-MM-DD{TIMESTAMP_SUFFIX}`, found `{timestamp_line}`"
+            "line after the title must be `{TIMESTAMP_PREFIX}{UTC_TIMESTAMP_FORMAT}{TIMESTAMP_SUFFIX}` (UTC), found `{timestamp_line}`"
         )),
     }
 }
@@ -206,6 +247,16 @@ fn iso_date_check_accepts_and_rejects_correctly() {
     assert!(!is_iso_date("2026-13-01"));
     assert!(!is_iso_date("17-12-2026"));
     assert!(!is_iso_date("2026-1-01"));
+}
+
+#[test]
+fn utc_timestamp_check_accepts_and_rejects_correctly() {
+    assert!(is_utc_timestamp("2026-12-17T13:25:00Z"));
+    assert!(!is_utc_timestamp("2026-12-17"));
+    assert!(!is_utc_timestamp("2026-12-17T13:25:00"));
+    assert!(!is_utc_timestamp("2026-12-17T13:25:00+01:00"));
+    assert!(!is_utc_timestamp("2026-12-17T24:00:00Z"));
+    assert!(!is_utc_timestamp("2026-12-17T13:25Z"));
 }
 
 /// An issue identifier such as `DE_S01_I01`: owning role, story, issue.
