@@ -4,9 +4,11 @@ _Last updated: 2026-12-17_
 
 - [Architecture](architecture.md): modules, data flow and the determinism contract.
 - [Data model](data-model.md): notes, patterns, tracks, ticks and validation.
-- [Roadmap](roadmap.md): what is in scope now and what comes next.
+- [Roadmap](roadmap.md): the ordered list of stories.
+- [Roles](roles.md): role codes used in issue IDs and commit subjects.
 - [Theory](theory/README.md): beginner-friendly explainers of the concepts the code uses.
-- [Plans](plans/): one problem statement and design per change (see AGENTS.md section 6).
+- [Plan](plan.md): the current branch's plan (one per branch, see AGENTS.md section 6).
 
 Contribution rules are in [AGENTS.md](../AGENTS.md). Planned and finished
-work is tracked in [issues/](../issues/README.md).
+work is tracked in [stories/](../stories/README.md) and
+[issues/](../issues/README.md).

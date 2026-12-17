@@ -53,9 +53,9 @@ cargo test          # includes the documentation convention checks
 Any change made with an AI agent is split into at least four commits, in
 this order, so a reviewer can follow the reasoning step by step:
 
-1. **Plan and problem.** Add `docs/plans/NNNN-short-title.md` stating the
+1. **Plan and problem.** Write `docs/plan.md` stating the issue ID, the
    problem, the goal, the intended design and what is out of scope.
-   No code changes.
+   No code changes. See "One plan per branch" below.
 2. **Tests and API/interface (red).** Add or update tests and the public
    types and function signatures they need. Bodies may be stubs. The new
    tests must fail (red) at this commit; say which ones in the message.
@@ -68,8 +68,18 @@ this order, so a reviewer can follow the reasoning step by step:
 More commits are fine (for example several implementation steps); fewer are
 not.
 
+### One plan per branch
+
+- A branch has exactly one plan, always at `docs/plan.md`. There is no
+  plan archive; the issue files and commit history keep the record.
+- In the last commit before merging, either delete `docs/plan.md`, or leave
+  it for the next branch to overwrite. Never keep two plans side by side.
+
 ## 7. Commit messages and AI attribution
 
+- Start every commit subject with the issue ID it works on, then a colon:
+  `DE_S05_I01: Write MIDI header chunk`. Several IDs are separated by
+  commas: `SE_S03_I01, QA_S03_I02: ...`.
 - Do **not** use `Co-Authored-By:` trailers for AI agents.
 - When an AI agent helped with a commit, add a trailer naming it:
 
@@ -96,8 +106,18 @@ not.
 
 Issues are tracked as Markdown files in `issues/`, not only in GitHub.
 
-- New work gets a file in `issues/open/` named `NNNN-short-title.md`,
-  numbered after the highest existing issue in either folder.
+- Work is organised as **roadmap → stories → issues** (see
+  `docs/theory/roadmap-stories-issues.md`):
+  - `docs/roadmap.md` orders the stories;
+  - each story is `stories/SNN-short-title.md` with a goal and its issues;
+  - each issue is one file in `issues/open/` or `issues/closed/`.
+- **Issue IDs** are `ROLE_SNN_INN`, for example `DE_S01_I01`:
+  - `ROLE` is the owning role code from `docs/roles.md` (PO, AR, SE, DE,
+    AE, QA, DO, TW, UX, AI). Add a row there to introduce a new role;
+  - `SNN` is the story number, `INN` the issue number within that story
+    (the next free number, whatever the role).
+- Issue files are named `ROLE_SNN_INN-short-title.md` (lowercase slug),
+  and the story file lists the issue ID.
 - When an issue is **done**, **deferred** or **no longer planned**,
   `git mv` it to `issues/closed/`, set its status, add `Closed:` and a
   `Reason:` line, and update its timestamp. Close it in the same PR that
@@ -107,7 +127,7 @@ Issues are tracked as Markdown files in `issues/`, not only in GitHub.
 Template:
 
 ```markdown
-# Issue NNNN: Short title
+# ROLE_SNN_INN: Short title
 
 _Last updated: YYYY-MM-DD_
 
@@ -121,4 +141,6 @@ Reason: why it was closed (closed issues only)
 ## Proposal
 ```
 
-`tests/documentation_conventions.rs` enforces the timestamp and issue rules.
+`tests/documentation_conventions.rs` enforces the timestamp rule, the issue
+ID scheme, issue status and folder, stories on the roadmap and the
+single-plan rule.

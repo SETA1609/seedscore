@@ -13,6 +13,8 @@ To close an issue, `git mv` it from `open/` to `closed/`, change its
 status, add `Closed:` and `Reason:`, and update its `_Last updated:_` line.
 A deferred issue that becomes active again moves back to `open/`.
 
-File names are `NNNN-short-title.md`, numbered in order of creation. The
-template is in AGENTS.md. `tests/documentation_conventions.rs` checks these
+File names are `ROLE_SNN_INN-short-title.md`, for example
+`DE_S05_I01-midi-export.md`: owning role (see `docs/roles.md`), story
+(see `stories/`) and issue number within the story. The template is in
+AGENTS.md section 9. `tests/documentation_conventions.rs` checks these
 rules.
