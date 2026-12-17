@@ -1,6 +1,6 @@
 //! Enforces the documentation rules from AGENTS.md:
 //! - every Markdown file has a `_Last updated: YYYY-MM-DDTHH:MM:SSZ_` (UTC) line under its title;
-//! - every issue file has a status that matches the folder it lives in;
+//! - an issue's folder (open/closed) is its only status; closed issues give a Reason;
 //! - every issue is named `ROLE_SNN_INN` with a known role and an existing story;
 //! - a branch has at most one plan, at `docs/plan.md`.
 
@@ -32,28 +32,70 @@ const SEQUENCE_NUMBER_DIGITS: usize = 2;
 /// Directories that never contain project documentation.
 const SKIPPED_DIRECTORY_NAMES: [&str; 2] = ["target", ".git"];
 
-/// Allowed values of an issue's `Status:` line.
+/// Separates the closing kind from the explanation in a `Reason:` line,
+/// as in `Reason: done - delivered in PR 1`.
+const REASON_KIND_SEPARATOR: char = ' ';
+
+/// Why a closed issue was closed: the first word of its `Reason:` line.
+/// Whether an issue is open or closed comes only from its folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum IssueStatus {
-    Open,
+enum ClosingKind {
     Done,
     Deferred,
     NotDoing,
 }
 
-impl IssueStatus {
+impl ClosingKind {
     fn from_label(label: &str) -> Option<Self> {
         match label {
-            "open" => Some(Self::Open),
             "done" => Some(Self::Done),
             "deferred" => Some(Self::Deferred),
             "not-doing" => Some(Self::NotDoing),
             _ => None,
         }
     }
+}
 
-    fn is_closed(self) -> bool {
-        !matches!(self, Self::Open)
+/// The folder an issue lives in; this alone decides whether it is open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum IssueFolder {
+    Open,
+    Closed,
+}
+
+impl IssueFolder {
+    fn directory_name(self) -> &'static str {
+        match self {
+            Self::Open => OPEN_ISSUES_DIRECTORY,
+            Self::Closed => CLOSED_ISSUES_DIRECTORY,
+        }
+    }
+}
+
+/// Checks one issue against the folder rules. Returns a problem, if any.
+fn check_issue_against_folder(
+    issue_folder: IssueFolder,
+    file_contents: &str,
+) -> Option<&'static str> {
+    let has_status_line = find_prefixed_value(file_contents, STATUS_PREFIX).is_some();
+    let reason_value = find_prefixed_value(file_contents, REASON_PREFIX);
+    let closing_kind = reason_value.and_then(|reason| {
+        ClosingKind::from_label(
+            reason
+                .split(REASON_KIND_SEPARATOR)
+                .next()
+                .unwrap_or_default(),
+        )
+    });
+    match (issue_folder, has_status_line, reason_value, closing_kind) {
+        (_, true, _, _) => Some("remove the `Status:` line; the folder is the status"),
+        (IssueFolder::Open, false, Some(_), _) => Some("open issue must not have a `Reason:` line"),
+        (IssueFolder::Open, false, None, _) => None,
+        (IssueFolder::Closed, false, None, _) => Some("closed issue needs a `Reason:` line"),
+        (IssueFolder::Closed, false, Some(_), None) => {
+            Some("`Reason:` must start with done, deferred or not-doing")
+        }
+        (IssueFolder::Closed, false, Some(_), Some(_)) => None,
     }
 }
 
@@ -189,12 +231,12 @@ fn every_markdown_file_has_a_last_updated_timestamp() {
 }
 
 #[test]
-fn issue_status_matches_its_folder() {
+fn issue_folder_is_the_only_status() {
     let issues_root = repository_root().join(ISSUES_DIRECTORY);
     let mut violations = Vec::new();
     let mut checked_issue_count = 0;
-    for folder_name in [OPEN_ISSUES_DIRECTORY, CLOSED_ISSUES_DIRECTORY] {
-        let folder_path = issues_root.join(folder_name);
+    for issue_folder in [IssueFolder::Open, IssueFolder::Closed] {
+        let folder_path = issues_root.join(issue_folder.directory_name());
         assert!(
             folder_path.is_dir(),
             "missing directory {}",
@@ -202,33 +244,11 @@ fn issue_status_matches_its_folder() {
         );
         let mut issue_files = Vec::new();
         collect_markdown_files(&folder_path, &mut issue_files);
-        let expects_closed = folder_name == CLOSED_ISSUES_DIRECTORY;
+        issue_files.retain(|issue_path| !issue_path.ends_with(FOLDER_INDEX_FILE_NAME));
         for issue_path in issue_files {
-            if issue_path
-                .file_name()
-                .is_some_and(|name| name == FOLDER_INDEX_FILE_NAME)
-            {
-                continue;
-            }
             checked_issue_count += 1;
             let file_contents = fs::read_to_string(&issue_path).unwrap();
-            let status = find_prefixed_value(&file_contents, STATUS_PREFIX)
-                .and_then(IssueStatus::from_label);
-            let problem = match status {
-                None => Some("missing or unknown `Status:` (open, done, deferred, not-doing)"),
-                Some(status) if status.is_closed() != expects_closed => {
-                    Some("status does not match its open/closed folder")
-                }
-                Some(status)
-                    if status.is_closed()
-                        && find_prefixed_value(&file_contents, REASON_PREFIX)
-                            .is_none_or(str::is_empty) =>
-                {
-                    Some("closed issue needs a `Reason:` line")
-                }
-                Some(_) => None,
-            };
-            if let Some(problem) = problem {
+            if let Some(problem) = check_issue_against_folder(issue_folder, &file_contents) {
                 violations.push(format!("{}: {problem}", issue_path.display()));
             }
         }
@@ -238,6 +258,31 @@ fn issue_status_matches_its_folder() {
         violations.is_empty(),
         "issue rule broken:\n{}",
         violations.join("\n")
+    );
+}
+
+#[test]
+fn issue_folder_rules() {
+    let closed_done = "Reason: done - delivered";
+    assert_eq!(
+        check_issue_against_folder(IssueFolder::Closed, closed_done),
+        None
+    );
+    assert_eq!(
+        check_issue_against_folder(IssueFolder::Closed, "Reason: deferred - later"),
+        None
+    );
+    assert_eq!(
+        check_issue_against_folder(IssueFolder::Closed, "Reason: not-doing - dropped"),
+        None
+    );
+    assert!(check_issue_against_folder(IssueFolder::Closed, "Reason: finished").is_some());
+    assert!(check_issue_against_folder(IssueFolder::Closed, "").is_some());
+    assert!(check_issue_against_folder(IssueFolder::Open, closed_done).is_some());
+    assert!(check_issue_against_folder(IssueFolder::Open, "Status: open").is_some());
+    assert_eq!(
+        check_issue_against_folder(IssueFolder::Open, "## Problem"),
+        None
     );
 }
 
