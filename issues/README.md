@@ -1,0 +1,18 @@
+# Issues
+
+_Last updated: 2026-12-17_
+
+Our issues live in this repository as Markdown files, one per issue.
+
+- `open/`: work that is planned or in progress. `Status: open`.
+- `closed/`: work that is finished or no longer planned. The status is one
+  of `done`, `deferred` or `not-doing`, with a `Closed:` date and a
+  `Reason:` line.
+
+To close an issue, `git mv` it from `open/` to `closed/`, change its
+status, add `Closed:` and `Reason:`, and update its `_Last updated:_` line.
+A deferred issue that becomes active again moves back to `open/`.
+
+File names are `NNNN-short-title.md`, numbered in order of creation. The
+template is in AGENTS.md. `tests/documentation_conventions.rs` checks these
+rules.

@@ -1,5 +1,7 @@
 # Architecture
 
+_Last updated: 2026-12-17_
+
 seedscore is a Rust library crate with two modules:
 
 | Module | Responsibility |

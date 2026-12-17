@@ -1,5 +1,7 @@
 # Data model
 
+_Last updated: 2026-12-17_
+
 ## Time
 
 One quarter note is `TICKS_PER_QUARTER_NOTE` (960) ticks. An eighth note is

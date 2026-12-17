@@ -1,5 +1,7 @@
 # Plan 0001: Contributor rules and naming refactor
 
+_Last updated: 2026-12-17_
+
 ## Problem
 
 The foundation commit works, but the repository has no written rules for
