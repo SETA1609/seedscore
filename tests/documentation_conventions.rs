@@ -1,6 +1,8 @@
 //! Enforces the documentation rules from AGENTS.md:
 //! - every Markdown file has a `_Last updated: YYYY-MM-DD_` line under its title;
-//! - every issue file has a status that matches the folder it lives in.
+//! - every issue file has a status that matches the folder it lives in;
+//! - every issue is named `ROLE_SNN_INN` with a known role and an existing story;
+//! - a branch has at most one plan, at `docs/plan.md`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,6 +18,17 @@ const OPEN_ISSUES_DIRECTORY: &str = "open";
 const CLOSED_ISSUES_DIRECTORY: &str = "closed";
 /// Folder index file that explains a folder instead of describing an issue.
 const FOLDER_INDEX_FILE_NAME: &str = "README.md";
+const STORIES_DIRECTORY: &str = "stories";
+const ROLES_DOCUMENT_PATH: &str = "docs/roles.md";
+const ROADMAP_DOCUMENT_PATH: &str = "docs/roadmap.md";
+/// The old per-change plan folder, replaced by the single `docs/plan.md`.
+const RETIRED_PLANS_DIRECTORY_PATH: &str = "docs/plans";
+const ISSUE_ID_SEPARATOR: char = '_';
+const ISSUE_SLUG_SEPARATOR: char = '-';
+const STORY_PREFIX: char = 'S';
+const ISSUE_NUMBER_PREFIX: char = 'I';
+/// Digits in a story or issue number, as in `S01` or `I01`.
+const SEQUENCE_NUMBER_DIGITS: usize = 2;
 /// Directories that never contain project documentation.
 const SKIPPED_DIRECTORY_NAMES: [&str; 2] = ["target", ".git"];
 
@@ -193,4 +206,221 @@ fn iso_date_check_accepts_and_rejects_correctly() {
     assert!(!is_iso_date("2026-13-01"));
     assert!(!is_iso_date("17-12-2026"));
     assert!(!is_iso_date("2026-1-01"));
+}
+
+/// An issue identifier such as `DE_S01_I01`: owning role, story, issue.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct IssueId {
+    role_code: String,
+    story_code: String,
+    issue_code: String,
+}
+
+impl IssueId {
+    fn full_id(&self) -> String {
+        format!(
+            "{}{ISSUE_ID_SEPARATOR}{}{ISSUE_ID_SEPARATOR}{}",
+            self.role_code, self.story_code, self.issue_code
+        )
+    }
+}
+
+/// True for codes like `S01` or `I07`: one prefix letter and two digits.
+fn is_sequence_code(candidate_code: &str, expected_prefix: char) -> bool {
+    let mut characters = candidate_code.chars();
+    characters.next() == Some(expected_prefix)
+        && candidate_code.len() == 1 + SEQUENCE_NUMBER_DIGITS
+        && characters.all(|character| character.is_ascii_digit())
+}
+
+/// Parses a file stem like `DE_S01_I01-short-title` into its issue ID.
+fn parse_issue_file_stem(file_stem: &str) -> Option<IssueId> {
+    let (id_part, slug_part) = file_stem.split_once(ISSUE_SLUG_SEPARATOR)?;
+    let slug_is_valid = !slug_part.is_empty()
+        && slug_part.chars().all(|character| {
+            character.is_ascii_lowercase()
+                || character.is_ascii_digit()
+                || character == ISSUE_SLUG_SEPARATOR
+        });
+    let id_parts: Vec<&str> = id_part.split(ISSUE_ID_SEPARATOR).collect();
+    let [role_code, story_code, issue_code] = id_parts.as_slice() else {
+        return None;
+    };
+    let role_is_valid = !role_code.is_empty()
+        && role_code
+            .chars()
+            .all(|character| character.is_ascii_uppercase());
+    let codes_are_valid = role_is_valid
+        && is_sequence_code(story_code, STORY_PREFIX)
+        && is_sequence_code(issue_code, ISSUE_NUMBER_PREFIX);
+    (slug_is_valid && codes_are_valid).then(|| IssueId {
+        role_code: role_code.to_string(),
+        story_code: story_code.to_string(),
+        issue_code: issue_code.to_string(),
+    })
+}
+
+/// Role codes from the first column of the table in `docs/roles.md`.
+fn read_known_role_codes() -> Vec<String> {
+    let roles_document = fs::read_to_string(repository_root().join(ROLES_DOCUMENT_PATH))
+        .expect("docs/roles.md must exist");
+    roles_document
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix('|'))
+        .filter_map(|table_row| table_row.split('|').next())
+        .map(|first_cell| first_cell.trim().trim_matches('`').to_string())
+        .filter(|cell| {
+            !cell.is_empty() && cell.chars().all(|character| character.is_ascii_uppercase())
+        })
+        .collect()
+}
+
+/// One story file from `stories/`.
+struct StoryFile {
+    /// Story code such as `S01`, taken from the file name.
+    story_code: String,
+    file_name: String,
+    file_contents: String,
+}
+
+fn read_story_files() -> Vec<StoryFile> {
+    let mut story_paths = Vec::new();
+    collect_markdown_files(&repository_root().join(STORIES_DIRECTORY), &mut story_paths);
+    story_paths
+        .into_iter()
+        .filter(|story_path| !story_path.ends_with(FOLDER_INDEX_FILE_NAME))
+        .map(|story_path| {
+            let file_name = story_path
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+            let story_code = file_name
+                .split(ISSUE_SLUG_SEPARATOR)
+                .next()
+                .unwrap_or_default()
+                .to_string();
+            StoryFile {
+                story_code,
+                file_contents: fs::read_to_string(&story_path).unwrap(),
+                file_name,
+            }
+        })
+        .collect()
+}
+
+fn collect_issue_files() -> Vec<PathBuf> {
+    let issues_root = repository_root().join(ISSUES_DIRECTORY);
+    let mut issue_files = Vec::new();
+    for folder_name in [OPEN_ISSUES_DIRECTORY, CLOSED_ISSUES_DIRECTORY] {
+        collect_markdown_files(&issues_root.join(folder_name), &mut issue_files);
+    }
+    issue_files.retain(|issue_path| !issue_path.ends_with(FOLDER_INDEX_FILE_NAME));
+    issue_files
+}
+
+#[test]
+fn issues_follow_role_story_issue_scheme() {
+    let known_role_codes = read_known_role_codes();
+    assert!(
+        !known_role_codes.is_empty(),
+        "no roles found in docs/roles.md"
+    );
+    let story_files = read_story_files();
+    let mut seen_story_issue_pairs = Vec::new();
+    let mut violations = Vec::new();
+    let issue_files = collect_issue_files();
+    assert!(!issue_files.is_empty(), "no issue files found");
+    for issue_path in issue_files {
+        let file_stem = issue_path
+            .file_stem()
+            .unwrap()
+            .to_string_lossy()
+            .to_string();
+        let mut report =
+            |problem: String| violations.push(format!("{}: {problem}", issue_path.display()));
+        let Some(issue_id) = parse_issue_file_stem(&file_stem) else {
+            report("file name must be ROLE_SNN_INN-short-title.md".to_string());
+            continue;
+        };
+        let full_id = issue_id.full_id();
+        if !known_role_codes.contains(&issue_id.role_code) {
+            report(format!(
+                "role {} is not listed in {ROLES_DOCUMENT_PATH}",
+                issue_id.role_code
+            ));
+        }
+        let file_contents = fs::read_to_string(&issue_path).unwrap();
+        let expected_title_start = format!("{TITLE_PREFIX}{full_id}: ");
+        if !file_contents.starts_with(&expected_title_start) {
+            report(format!("title must start with `{expected_title_start}`"));
+        }
+        match story_files
+            .iter()
+            .find(|story_file| story_file.story_code == issue_id.story_code)
+        {
+            None => report(format!(
+                "no story file {STORIES_DIRECTORY}/{}-*.md",
+                issue_id.story_code
+            )),
+            Some(story_file) if !story_file.file_contents.contains(&full_id) => report(format!(
+                "story {} does not list {full_id}",
+                issue_id.story_code
+            )),
+            Some(_) => {}
+        }
+        let story_issue_pair = (issue_id.story_code.clone(), issue_id.issue_code.clone());
+        if seen_story_issue_pairs.contains(&story_issue_pair) {
+            report(format!(
+                "{}_{} is used by more than one issue",
+                story_issue_pair.0, story_issue_pair.1
+            ));
+        }
+        seen_story_issue_pairs.push(story_issue_pair);
+    }
+    assert!(
+        violations.is_empty(),
+        "issue ID rule broken:\n{}",
+        violations.join("\n")
+    );
+}
+
+#[test]
+fn every_story_is_on_the_roadmap() {
+    let roadmap_document =
+        fs::read_to_string(repository_root().join(ROADMAP_DOCUMENT_PATH)).unwrap();
+    let story_files = read_story_files();
+    assert!(
+        !story_files.is_empty(),
+        "no story files found in {STORIES_DIRECTORY}/"
+    );
+    let missing_story_files: Vec<&String> = story_files
+        .iter()
+        .filter(|story_file| !roadmap_document.contains(story_file.file_name.as_str()))
+        .map(|story_file| &story_file.file_name)
+        .collect();
+    assert!(
+        missing_story_files.is_empty(),
+        "stories missing from roadmap: {missing_story_files:?}"
+    );
+}
+
+#[test]
+fn branch_has_at_most_one_plan() {
+    let retired_plans_directory = repository_root().join(RETIRED_PLANS_DIRECTORY_PATH);
+    assert!(
+        !retired_plans_directory.exists(),
+        "use the single docs/plan.md; remove {RETIRED_PLANS_DIRECTORY_PATH}/"
+    );
+}
+
+#[test]
+fn issue_file_stem_parsing() {
+    let parsed_issue_id = parse_issue_file_stem("DE_S01_I01-load-data").unwrap();
+    assert_eq!(parsed_issue_id.full_id(), "DE_S01_I01");
+    assert!(parse_issue_file_stem("0001-engine-foundation").is_none());
+    assert!(parse_issue_file_stem("de_S01_I01-lowercase-role").is_none());
+    assert!(parse_issue_file_stem("DE_S1_I01-short-story").is_none());
+    assert!(parse_issue_file_stem("DE_S01_I01").is_none());
+    assert!(parse_issue_file_stem("DE_S01_I01-Upper-Slug").is_none());
 }
