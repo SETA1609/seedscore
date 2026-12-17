@@ -22,7 +22,9 @@ def build_minimal_repository(repository_root: Path) -> None:
     """A tiny repository that satisfies every convention."""
     write_markdown(repository_root / "docs/roles.md", "Roles", "| Code | Role |\n| --- | --- |\n| DE | Data Engineer |\n")
     write_markdown(repository_root / "docs/roadmap.md", "Roadmap", "[S01](../stories/S01-first.md)\n")
-    write_markdown(repository_root / "stories/S01-first.md", "S01: First", "- DE_S01_I01\n- DE_S01_I02\n")
+    write_markdown(repository_root / "docs/vision.md", "Vision")
+    write_markdown(repository_root / "docs/mission.md", "Mission")
+    write_markdown(repository_root / "stories/S01-first.md", "S01: First", "Status: in-progress\n\n- DE_S01_I01\n- DE_S01_I02\n")
     write_markdown(repository_root / "issues/open/DE_S01_I01-load-data.md", "DE_S01_I01: Load data", "Opened: 2026-12-17\n")
     write_markdown(
         repository_root / "issues/closed/DE_S01_I02-save-data.md",
@@ -94,6 +96,17 @@ class IssueFolderTests(unittest.TestCase):
                 )
 
 
+class StoryStatusTests(unittest.TestCase):
+    def test_accepts_known_statuses(self) -> None:
+        for story_status in check_docs.StoryStatus:
+            with self.subTest(story_status=story_status):
+                self.assertIsNone(check_docs.check_story_status(f"Status: {story_status.value}\n"))
+
+    def test_rejects_missing_or_unknown_status(self) -> None:
+        self.assertIsNotNone(check_docs.check_story_status("## Goal\n"))
+        self.assertIsNotNone(check_docs.check_story_status("Status: someday\n"))
+
+
 class CollectViolationsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
@@ -131,6 +144,17 @@ class CollectViolationsTests(unittest.TestCase):
         write_markdown(self.repository_root / "stories/S02-second.md", "S02: Second")
         violations = check_docs.collect_violations(self.repository_root)
         self.assertTrue(any("S02-second.md is missing" in violation for violation in violations), violations)
+
+    def test_missing_vision_document_is_reported(self) -> None:
+        (self.repository_root / "docs/vision.md").unlink()
+        self.assertEqual(check_docs.find_missing_required_documents(self.repository_root), ["docs/vision.md"])
+        violations = check_docs.collect_violations(self.repository_root)
+        self.assertTrue(any("docs/vision.md" in violation for violation in violations), violations)
+
+    def test_story_without_status_is_reported(self) -> None:
+        write_markdown(self.repository_root / "stories/S01-first.md", "S01: First", "- DE_S01_I01\n- DE_S01_I02\n")
+        violations = check_docs.collect_violations(self.repository_root)
+        self.assertTrue(any("S01-first.md" in violation and "Status" in violation for violation in violations), violations)
 
     def test_retired_plans_folder_is_reported(self) -> None:
         write_markdown(self.repository_root / "docs/plans/0001-old.md", "Old plan")

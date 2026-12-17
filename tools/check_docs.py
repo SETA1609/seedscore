@@ -9,7 +9,8 @@ Rules checked:
   existing story; story and issue numbers are unique;
 - the issue folder is the only status: no `Status:` line, open issues have
   no `Reason:`, closed issues have `Reason: done|deferred|not-doing - ...`;
-- every story is linked from docs/roadmap.md;
+- every story is linked from docs/roadmap.md and has a known `Status:`;
+- the product documents (vision, mission, roadmap, roles) exist;
 - the retired docs/plans/ folder does not exist (one plan per branch).
 
 Usage: python3 tools/check_docs.py [REPOSITORY_ROOT]
@@ -37,6 +38,14 @@ ISSUES_DIRECTORY = "issues"
 STORIES_DIRECTORY = "stories"
 ROLES_DOCUMENT_PATH = "docs/roles.md"
 ROADMAP_DOCUMENT_PATH = "docs/roadmap.md"
+VISION_DOCUMENT_PATH = "docs/vision.md"
+MISSION_DOCUMENT_PATH = "docs/mission.md"
+REQUIRED_DOCUMENT_PATHS = (
+    VISION_DOCUMENT_PATH,
+    MISSION_DOCUMENT_PATH,
+    ROADMAP_DOCUMENT_PATH,
+    ROLES_DOCUMENT_PATH,
+)
 RETIRED_PLANS_DIRECTORY_PATH = "docs/plans"
 FOLDER_INDEX_FILE_NAME = "README.md"
 SKIPPED_DIRECTORY_NAMES = frozenset({"target", ".git", "__pycache__"})
@@ -58,6 +67,17 @@ class IssueFolder(enum.Enum):
 class ClosingKind(enum.Enum):
     """Why a closed issue was closed: the first word of its `Reason:` line."""
 
+    DONE = "done"
+    DEFERRED = "deferred"
+    NOT_DOING = "not-doing"
+
+
+class StoryStatus(enum.Enum):
+    """Allowed values of a story's `Status:` line. Stories do not move
+    between folders, so unlike issues they state their status in the file."""
+
+    PLANNED = "planned"
+    IN_PROGRESS = "in-progress"
     DONE = "done"
     DEFERRED = "deferred"
     NOT_DOING = "not-doing"
@@ -173,6 +193,24 @@ def check_issue_against_folder(issue_folder: IssueFolder, file_contents: str) ->
             return None
 
 
+def check_story_status(file_contents: str) -> str | None:
+    """Return a problem description, or None if the story has a known status."""
+    status_value = _find_prefixed_value(file_contents, STATUS_PREFIX)
+    known_status_labels = [story_status.value for story_status in StoryStatus]
+    if status_value in known_status_labels:
+        return None
+    return f"story needs `Status:` with one of {', '.join(known_status_labels)}"
+
+
+def find_missing_required_documents(repository_root: Path) -> list[str]:
+    """Required product documents that do not exist, as relative paths."""
+    return [
+        document_path
+        for document_path in REQUIRED_DOCUMENT_PATHS
+        if not (repository_root / document_path).is_file()
+    ]
+
+
 def read_known_role_codes(repository_root: Path) -> set[str]:
     """Role codes from the first column of the table in docs/roles.md."""
     roles_document = (repository_root / ROLES_DOCUMENT_PATH).read_text(encoding="utf-8")
@@ -220,6 +258,9 @@ def _relative(path: Path, repository_root: Path) -> str:
 def collect_violations(repository_root: Path) -> list[str]:
     """Run every documentation check and return all problems found."""
     violations: list[str] = []
+
+    for missing_document_path in find_missing_required_documents(repository_root):
+        violations.append(f"{missing_document_path}: required document is missing")
 
     for markdown_path in collect_markdown_files(repository_root):
         problem = check_timestamp(markdown_path.read_text(encoding="utf-8"))
@@ -284,6 +325,11 @@ def collect_violations(repository_root: Path) -> list[str]:
 
     if issue_count == 0:
         violations.append("no issue files found")
+
+    for story_file in story_files:
+        story_problem = check_story_status(story_file.file_contents)
+        if story_problem:
+            violations.append(f"{STORIES_DIRECTORY}/{story_file.file_name}: {story_problem}")
 
     roadmap_path = repository_root / ROADMAP_DOCUMENT_PATH
     roadmap_document = roadmap_path.read_text(encoding="utf-8") if roadmap_path.exists() else ""

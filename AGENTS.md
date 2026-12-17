@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-12-17T13:31:50Z_
+_Last updated: 2026-12-17T13:41:52Z_
 
 Rules for any contributor, human or AI agent, working in this repository.
 Read this file before changing code. The rules apply to new code and to
@@ -113,9 +113,11 @@ not.
 
 Issues are tracked as Markdown files in `issues/`, not only in GitHub.
 
+- New work must serve `docs/vision.md` and follow `docs/mission.md`. If
+  it does not fit, discuss it with the Product Owner (PO) before filing it.
 - Work is organised as **roadmap → stories → issues** (see
   `docs/theory/roadmap-stories-issues.md`):
-  - `docs/roadmap.md` orders the stories;
+  - `docs/roadmap.md` states the project goal and orders the stories;
   - each story is `stories/SNN-short-title.md` with a goal and its issues;
   - each issue is one file in `issues/open/` or `issues/closed/`.
 - **Issue IDs** are `ROLE_SNN_INN`, for example `DE_S01_I01`:

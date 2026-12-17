@@ -1,10 +1,12 @@
 # seedscore documentation
 
-_Last updated: 2026-12-17T13:31:50Z_
+_Last updated: 2026-12-17T13:41:52Z_
 
 - [Architecture](architecture.md): modules, data flow and the determinism contract.
 - [Data model](data-model.md): notes, patterns, tracks, ticks and validation.
-- [Roadmap](roadmap.md): the ordered list of stories.
+- [Vision](vision.md): where the project is going.
+- [Mission](mission.md): what we do, for whom, and how we decide.
+- [Roadmap](roadmap.md): project goal, hard criterion and the ordered stories.
 - [Tooling](tooling.md): the Python tools for checks, timestamps and CI.
 - [Roles](roles.md): role codes used in issue IDs and commit subjects.
 - [Theory](theory/README.md): beginner-friendly explainers of the concepts the code uses.

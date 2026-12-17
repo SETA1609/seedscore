@@ -1,17 +1,18 @@
 # DO_S02_I02: Replace the Co-Authored-By trailer on the first commit
 
-_Last updated: 2026-12-17T13:27:07Z_
+_Last updated: 2026-12-17T13:41:34Z_
 
 Opened: 2026-12-17
 
 ## Problem
 
-The first commit of PR 1 ("Add deterministic engine foundation...") uses a
-`Co-Authored-By:` trailer, which AGENTS.md no longer allows; later commits
-use `Supported-by:`.
+PR 1 was squash-merged, and the squash commit on `main` ("Add deterministic
+engine foundation (#1)") still contains a `Co-Authored-By:` trailer from
+the branch's first commit. AGENTS.md no longer allows that trailer; every
+later commit uses `Supported-by:`.
 
 ## Proposal
 
-Reword that commit's message to use `Supported-by:`. This rewrites the
-branch history and needs a force-push, so it waits for the maintainer's
-explicit go-ahead. Alternatively close as not-doing and leave history as is.
+Fixing it means rewriting `main`'s history and force-pushing the default
+branch, which affects every clone. Recommended: close as not-doing and
+leave history as is. Only the maintainer can decide.
