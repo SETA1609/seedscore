@@ -1,0 +1,32 @@
+[
+  {
+    "start_tick": 0,
+    "duration_ticks": 960,
+    "pitch": 60,
+    "velocity": 100
+  },
+  {
+    "start_tick": 960,
+    "duration_ticks": 480,
+    "pitch": 64,
+    "velocity": 90
+  },
+  {
+    "start_tick": 1920,
+    "duration_ticks": 1920,
+    "pitch": 67,
+    "velocity": 110
+  },
+  {
+    "start_tick": 3840,
+    "duration_ticks": 240,
+    "pitch": 72,
+    "velocity": 64
+  },
+  {
+    "start_tick": 5040,
+    "duration_ticks": 3840,
+    "pitch": 48,
+    "velocity": 127
+  }
+]
