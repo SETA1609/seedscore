@@ -1,6 +1,6 @@
 # Plan: Mute and solo
 
-_Last updated: 2026-12-22T09:45:54Z_
+_Last updated: 2026-12-22T12:32:48Z_
 
 Issue: AE_S03_I03
 
@@ -11,6 +11,16 @@ Arranging a song needs quick ways to silence tracks or hear one alone.
 ## Goal
 
 If any track is soloed, only soloed tracks sound. Muted tracks never sound.
+
+## Interface (`src/audibility.rs`)
+
+Declared with the red tests; bodies are unimplemented until the
+implementation commit.
+
+- `TrackAudibility` (`Audible`, `SilencedByMute`, `SilencedBySolo`)
+- `resolve_track_audibility(track_mix: &TrackMix, any_track_is_soloed: bool)
+  -> TrackAudibility`
+- `song_track_audibilities(song: &Song) -> Vec<TrackAudibility>`
 
 ## Design
 
