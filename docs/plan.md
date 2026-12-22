@@ -1,6 +1,6 @@
 # Plan: Song and timeline types
 
-_Last updated: 2026-12-22T09:45:53Z_
+_Last updated: 2026-12-22T12:32:47Z_
 
 Issue: AE_S03_I01
 
@@ -13,6 +13,15 @@ time.
 
 `evaluate_song(&Song) -> Timeline` merges the events of every track into one
 list with a stable order.
+
+## Interface (`src/timeline.rs`)
+
+Declared with the red tests; bodies are unimplemented until the
+implementation commit.
+
+- `Timeline { events }` of `TimelineEvent { start_tick, track_index,
+  duration_ticks, pitch, velocity, volume, pan }`, in that JSON order.
+- `evaluate_song(song: &Song) -> Timeline`
 
 ## Design
 

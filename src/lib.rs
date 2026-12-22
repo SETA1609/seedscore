@@ -7,6 +7,7 @@
 pub mod engine;
 pub mod model;
 pub mod song;
+pub mod timeline;
 
 pub use engine::{evaluate, events_to_json_string, events_to_json_value, TimedEvent};
 pub use model::{
@@ -14,3 +15,4 @@ pub use model::{
     TICKS_PER_QUARTER_NOTE,
 };
 pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN};
+pub use timeline::{evaluate_song, Timeline, TimelineEvent};
