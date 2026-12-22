@@ -1,43 +1,34 @@
-# Plan: Song and timeline types
+# Plan: TrackMix with volume and pan
 
-_Last updated: 2026-12-22T12:32:47Z_
+_Last updated: 2026-12-22T09:45:53Z_
 
-Issue: AE_S03_I01
+Issue: AE_S03_I02
 
 ## Problem
 
-A song has several parts, but the engine only evaluates one `Track` at a
-time.
+Tracks cannot be balanced against each other or placed in the stereo field.
 
 ## Goal
 
-`evaluate_song(&Song) -> Timeline` merges the events of every track into one
-list with a stable order.
-
-## Interface (`src/timeline.rs`)
-
-Declared with the red tests; bodies are unimplemented until the
-implementation commit.
-
-- `Timeline { events }` of `TimelineEvent { start_tick, track_index,
-  duration_ticks, pitch, velocity, volume, pan }`, in that JSON order.
-- `evaluate_song(song: &Song) -> Timeline`
+Songs reject out-of-range mix values, and every timeline event carries the
+volume and pan that result from its track mix and the mix bus.
 
 ## Design
 
-- Call `evaluate` for each track and tag its events with the track index.
-- Sort by start tick, then track index, then pitch. The sort is stable, so
-  notes equal in all three keep their pattern order. Pitch only matters
-  within one track when a zero-length note shares a tick with the next note.
-- Until AE_S03_I02 lands, events carry the track's own volume and pan.
-- Pure function, integer ticks only.
+- `effective_mix`: volume is `track * bus / 127` rounded down, computed in a
+  wider integer; pan is `track + bus` limited to `-64..=63`. No floats. A
+  bus at its defaults leaves the track mix unchanged.
+- `Song::validate` checks tracks by index (notes, then volume, then pan) and
+  the bus last, and returns the first problem.
+- `Display` for `SongValidationError` names the place, the value and the
+  valid range.
+- `evaluate_song` writes the effective values into each event.
 
 ## Tests
 
-`tests/song_timeline.rs`: merged order, both kinds of tie, empty song,
-empty and rest-only tracks, note data kept intact, repeatability.
+`tests/track_mix.rs`. `timeline_events_carry_the_effective_mix` needs
+AE_S03_I01 merged first; the others depend only on this issue.
 
 ## Out of scope
 
-Applying the mix bus (AE_S03_I02), mute and solo (AE_S03_I03), the golden
-file (QA_S03_I04).
+Mute and solo (AE_S03_I03), automation.
