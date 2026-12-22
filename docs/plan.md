@@ -1,46 +1,40 @@
-# Plan: TrackMix with volume and pan
+# Plan: Mute and solo
 
-_Last updated: 2026-12-22T12:32:47Z_
+_Last updated: 2026-12-22T09:45:54Z_
 
-Issue: AE_S03_I02
+Issue: AE_S03_I03
 
 ## Problem
 
-Tracks cannot be balanced against each other or placed in the stereo field.
+Arranging a song needs quick ways to silence tracks or hear one alone.
 
 ## Goal
 
-Songs reject out-of-range mix values, and every timeline event carries the
-volume and pan that result from its track mix and the mix bus.
-
-## Interface (`src/mix.rs`)
-
-Declared with the red tests; bodies are unimplemented until the
-implementation commit.
-
-- `InvalidMixValue` (`Volume(u8)`, `Pan(i8)`)
-- `SongValidationError` (`InvalidNote`, `InvalidTrackMix`, `InvalidMixBus`),
-  with `Display` and `Error`
-- `Song::validate(&self) -> Result<(), SongValidationError>`
-- `EffectiveMix { volume, pan }`
-- `effective_mix(track_mix: &TrackMix, mix_bus: &MixBus) -> EffectiveMix`
+If any track is soloed, only soloed tracks sound. Muted tracks never sound.
 
 ## Design
 
-- `effective_mix`: volume is `track * bus / 127` rounded down, computed in a
-  wider integer; pan is `track + bus` limited to `-64..=63`. No floats. A
-  bus at its defaults leaves the track mix unchanged.
-- `Song::validate` checks tracks by index (notes, then volume, then pan) and
-  the bus last, and returns the first problem.
-- `Display` for `SongValidationError` names the place, the value and the
-  valid range.
-- `evaluate_song` writes the effective values into each event.
+`resolve_track_audibility` is one `match` over (mute, solo, any track
+soloed) that returns a `TrackAudibility` state (AGENTS.md rule 3):
+
+| Mute | Solo | Any track soloed | Result |
+| --- | --- | --- | --- |
+| yes | any | any | `SilencedByMute` |
+| no | yes | any | `Audible` |
+| no | no | yes | `SilencedBySolo` |
+| no | no | no | `Audible` |
+
+A track that is both muted and soloed stays silent but still counts as
+soloed, so it silences the tracks that are not soloed.
+
+`song_track_audibilities` applies this to every track, and `evaluate_song`
+skips tracks that are not `Audible`. Track indices do not shift.
 
 ## Tests
 
-`tests/track_mix.rs`. `timeline_events_carry_the_effective_mix` needs
-AE_S03_I01 merged first; the others depend only on this issue.
+`tests/mute_and_solo.rs`. `silenced_tracks_emit_no_events` needs AE_S03_I01
+merged first; the others depend only on this issue.
 
 ## Out of scope
 
-Mute and solo (AE_S03_I03), automation.
+Volume and pan (AE_S03_I02).
