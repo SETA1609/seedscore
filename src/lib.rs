@@ -13,8 +13,4 @@ pub use model::{
     MidiField, Note, Pattern, Track, ValidationError, MIDI_MAX_VALUE, REST_VELOCITY,
     TICKS_PER_QUARTER_NOTE,
 };
-pub use song::{
-    effective_mix, evaluate_song, resolve_track_audibility, song_track_audibilities, EffectiveMix,
-    InvalidMixValue, MixBus, Song, SongTrack, SongValidationError, Timeline, TimelineEvent,
-    TrackAudibility, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN,
-};
+pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN};
