@@ -5,11 +5,13 @@
 //! `AGENTS.md` for contribution rules.
 
 pub mod engine;
+pub mod mix;
 pub mod model;
 pub mod song;
 pub mod timeline;
 
 pub use engine::{evaluate, events_to_json_string, events_to_json_value, TimedEvent};
+pub use mix::{effective_mix, EffectiveMix, InvalidMixValue, SongValidationError};
 pub use model::{
     MidiField, Note, Pattern, Track, ValidationError, MIDI_MAX_VALUE, REST_VELOCITY,
     TICKS_PER_QUARTER_NOTE,

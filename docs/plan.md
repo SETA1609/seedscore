@@ -1,6 +1,6 @@
 # Plan: TrackMix with volume and pan
 
-_Last updated: 2026-12-22T09:45:53Z_
+_Last updated: 2026-12-22T12:32:47Z_
 
 Issue: AE_S03_I02
 
@@ -12,6 +12,18 @@ Tracks cannot be balanced against each other or placed in the stereo field.
 
 Songs reject out-of-range mix values, and every timeline event carries the
 volume and pan that result from its track mix and the mix bus.
+
+## Interface (`src/mix.rs`)
+
+Declared with the red tests; bodies are unimplemented until the
+implementation commit.
+
+- `InvalidMixValue` (`Volume(u8)`, `Pan(i8)`)
+- `SongValidationError` (`InvalidNote`, `InvalidTrackMix`, `InvalidMixBus`),
+  with `Display` and `Error`
+- `Song::validate(&self) -> Result<(), SongValidationError>`
+- `EffectiveMix { volume, pan }`
+- `effective_mix(track_mix: &TrackMix, mix_bus: &MixBus) -> EffectiveMix`
 
 ## Design
 
