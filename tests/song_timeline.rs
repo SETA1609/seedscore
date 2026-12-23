@@ -69,9 +69,9 @@ fn events_from_all_tracks_are_merged_by_start_tick() {
     );
 }
 
+/// Track 0 has the higher pitch, so sorting by pitch first would fail.
 #[test]
 fn same_start_tick_is_ordered_by_track_index_before_pitch() {
-    // Track 0 has the higher pitch, so sorting by pitch first would fail.
     let song = build_song(vec![
         vec![Note::new(MIDI_G4, QUARTER_NOTE, TEST_VELOCITY)],
         vec![Note::new(MIDI_C3, QUARTER_NOTE, TEST_VELOCITY)],

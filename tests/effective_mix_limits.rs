@@ -41,9 +41,9 @@ fn track_volume_above_maximum_with_a_full_bus_is_limited() {
     assert_eq!(effective.volume, MAX_VOLUME);
 }
 
+/// 128 * 128 / 127 = 129, which is limited to the maximum.
 #[test]
 fn a_product_just_above_the_maximum_is_limited() {
-    // 128 * 128 / 127 = 129.
     let effective = effective_mix(&track_mix(128, 0), &mix_bus(128, 0));
     assert_eq!(effective.volume, MAX_VOLUME);
 }

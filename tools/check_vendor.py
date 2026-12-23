@@ -74,12 +74,14 @@ class VendorProblem:
 
 
 def parse_locked_packages(cargo_lock_text: str) -> list[LockedPackage]:
-    """Return the packages that have a checksum, in lock file order."""
+    """Return the packages that have a checksum, in lock file order.
+
+    An unindented table header ends the previous table.
+    """
     package_tables: list[dict[str, str]] = []
     current_package_table: dict[str, str] | None = None
     for raw_line in cargo_lock_text.splitlines():
         if raw_line.startswith(TABLE_HEADER_START_CHARACTER):
-            # An unindented table header ends the previous table.
             if raw_line.strip() == PACKAGE_TABLE_HEADER:
                 current_package_table = {}
                 package_tables.append(current_package_table)
