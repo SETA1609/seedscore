@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T04:49:05Z_
+_Last updated: 2026-12-23T04:50:04Z_
 
 ## Time
 
@@ -62,3 +62,20 @@ the effective volume and pan into every `TimelineEvent`.
 `Song::validate()` checks tracks by index (notes, then volume, then pan),
 then the bus, and returns the first `SongValidationError`. Its `Display`
 names the place, the value and the valid range.
+
+## Mute and solo
+
+Each `TrackMix` has `mute` and `solo` flags. `resolve_track_audibility`
+is one `match` over (mute, solo, any track soloed) that returns a
+`TrackAudibility` state:
+
+| Mute | Solo | Any track soloed | State |
+| --- | --- | --- | --- |
+| yes | any | any | `SilencedByMute` |
+| no | yes | any | `Audible` |
+| no | no | yes | `SilencedBySolo` |
+| no | no | no | `Audible` |
+
+Mute wins over solo, but a muted soloed track still counts as soloed, so it
+silences the tracks that are not soloed. `evaluate_song` skips tracks that
+are not `Audible`; track indices do not shift.
