@@ -108,6 +108,8 @@ def find_workflow_violations(workflow_text: str) -> list[WorkflowViolation]:
         violations.append(WorkflowViolation.MISSING_CHECKOUT_STEP)
     if not any(REQUIRED_CHECK_COMMAND in value for value in run_command_values):
         violations.append(WorkflowViolation.MISSING_CHECK_STEP)
+    if SHA256_OBJECT_FORMAT_SETTING not in active_stripped_lines:
+        violations.append(WorkflowViolation.MISSING_SHA256_OBJECT_FORMAT)
     if any(starts_with_cargo_command(value) for value in run_command_values):
         violations.append(WorkflowViolation.CARGO_COMMAND_IN_RUN_LINE)
     return violations
