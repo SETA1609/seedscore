@@ -6,6 +6,8 @@ Rules (AGENTS.md section 10: CI logic stays in Python):
 - it triggers on `pull_request`;
 - it checks out the repository with `actions/checkout`;
 - it runs `python3 tools/check.py`;
+- it sets `GIT_DEFAULT_HASH: sha256`, because this repository uses SHA-256
+  object ids and `actions/checkout` fails without it (actions/checkout#1843);
 - no `run:` line starts a `cargo` command (cargo runs inside the tool).
 
 Commented-out lines never count. The workflow is read as plain text, so
@@ -33,6 +35,7 @@ RUN_LINE_PREFIX = "run:"
 LIST_ITEM_PREFIX = "- "
 CARGO_COMMAND_PREFIX = "cargo"
 COMMENT_PREFIX = "#"
+SHA256_OBJECT_FORMAT_SETTING = "GIT_DEFAULT_HASH: sha256"
 INLINE_TRIGGER_SEPARATOR_PATTERN = r"[\s,\[\]]+"
 DEFAULT_REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 EXIT_CODE_SUCCESS = 0
@@ -47,6 +50,7 @@ class WorkflowViolation(enum.Enum):
     MISSING_PULL_REQUEST_TRIGGER = "the workflow does not trigger on pull_request"
     MISSING_CHECKOUT_STEP = "the workflow does not check out the repository"
     MISSING_CHECK_STEP = "the workflow does not run python3 tools/check.py"
+    MISSING_SHA256_OBJECT_FORMAT = "the workflow does not set GIT_DEFAULT_HASH: sha256"
     CARGO_COMMAND_IN_RUN_LINE = "a run line calls cargo directly instead of tools/check.py"
 
 
@@ -104,6 +108,8 @@ def find_workflow_violations(workflow_text: str) -> list[WorkflowViolation]:
         violations.append(WorkflowViolation.MISSING_CHECKOUT_STEP)
     if not any(REQUIRED_CHECK_COMMAND in value for value in run_command_values):
         violations.append(WorkflowViolation.MISSING_CHECK_STEP)
+    if SHA256_OBJECT_FORMAT_SETTING not in active_stripped_lines:
+        violations.append(WorkflowViolation.MISSING_SHA256_OBJECT_FORMAT)
     if any(starts_with_cargo_command(value) for value in run_command_values):
         violations.append(WorkflowViolation.CARGO_COMMAND_IN_RUN_LINE)
     return violations
