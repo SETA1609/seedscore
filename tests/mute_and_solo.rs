@@ -91,10 +91,10 @@ fn soloed_track_sounds() {
     assert_audibility(SOLOED, true, TrackAudibility::Audible);
 }
 
+/// Not reachable through song_track_audibilities, but the function takes
+/// the flag as an argument, so both values are defined.
 #[test]
 fn soloed_flag_without_any_soloed_track_is_still_audible() {
-    // Not reachable through song_track_audibilities, but the function takes
-    // the flag as an argument, so both values are defined.
     assert_audibility(SOLOED, false, TrackAudibility::Audible);
 }
 

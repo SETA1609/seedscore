@@ -115,12 +115,14 @@ class StoryFile:
 
 
 def is_utc_timestamp(candidate_timestamp: str) -> bool:
-    """True for an ISO 8601 UTC timestamp like `2026-12-17T13:25:00Z`."""
+    """True for an ISO 8601 UTC timestamp like `2026-12-17T13:25:00Z`.
+
+    `strptime` accepts single-digit fields, so the exact width is checked too.
+    """
     try:
         datetime.strptime(candidate_timestamp, UTC_TIMESTAMP_FORMAT)
     except ValueError:
         return False
-    # strptime accepts single-digit fields; insist on the exact width.
     return len(candidate_timestamp) == len(UTC_TIMESTAMP_PATTERN_FOR_HUMANS)
 
 

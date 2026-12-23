@@ -74,9 +74,9 @@ fn events_from_all_tracks_are_merged_by_start_tick() {
     );
 }
 
+/// Track 0 has the higher pitch, so sorting by pitch first would fail.
 #[test]
 fn same_start_tick_is_ordered_by_track_index_before_pitch() {
-    // Track 0 has the higher pitch, so sorting by pitch first would fail.
     let song = build_song(vec![
         vec![Note::new(MIDI_G4, QUARTER_NOTE, TEST_VELOCITY)],
         vec![Note::new(MIDI_C3, QUARTER_NOTE, TEST_VELOCITY)],
@@ -100,16 +100,16 @@ fn same_start_tick_within_a_track_is_ordered_by_pitch() {
     );
 }
 
+/// Track 1 repeats a group of tied notes: the same start tick, track and
+/// pitch, so they differ only in duration and velocity. A note starts
+/// where the previous one ends, so every tied note but the last of a group
+/// has no length. Velocities fall along the pattern, so a key that also
+/// sorted by velocity would reverse them. Track 0 has a note at every
+/// group start; it sorts before the group but comes first in the input,
+/// so the merged input is far from sorted and the tied events are spread
+/// over many groups.
 #[test]
 fn events_equal_in_all_ordering_keys_keep_their_pattern_order() {
-    // Track 1 repeats a group of tied notes: the same start tick, track and
-    // pitch, so they differ only in duration and velocity. A note starts
-    // where the previous one ends, so every tied note but the last of a group
-    // has no length. Velocities fall along the pattern, so a key that also
-    // sorted by velocity would reverse them. Track 0 has a note at every
-    // group start; it sorts before the group but comes first in the input,
-    // so the merged input is far from sorted and the tied events are spread
-    // over many groups.
     let tied_velocities: Vec<u8> = (0..TIED_EVENTS_PER_GROUP)
         .map(|tied_position| HIGHEST_TIED_VELOCITY - tied_position)
         .collect();

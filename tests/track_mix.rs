@@ -52,9 +52,9 @@ fn default_mix_bus_leaves_the_track_mix_unchanged() {
     }
 }
 
+/// 100 * 100 / 127 = 78.7, 64 * 64 / 127 = 32.3 and 1 * 126 / 127 = 0.99, all rounded down.
 #[test]
 fn volumes_multiply_and_round_down() {
-    // 100 * 100 / 127 = 78.7, 64 * 64 / 127 = 32.3, 1 * 126 / 127 = 0.99.
     for (track_volume, bus_volume, expected_volume) in [
         (100, 100, 78),
         (64, 64, 32),

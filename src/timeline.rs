@@ -49,6 +49,11 @@ pub struct Timeline {
 /// track index, then pitch. Every audible track gets one [`TimelineTrack`];
 /// tracks that are muted or silenced by a solo get neither a row nor events.
 ///
+/// Track indices are the original positions in [`Song::tracks`]: silenced
+/// tracks do not shift the indices of the tracks after them. Events are
+/// sorted with a stable sort, so events equal in all three keys keep their
+/// pattern order.
+///
 /// The song is not validated. The effective volume and pan are limited to
 /// their ranges, but pitch and velocity are copied unchanged, so an
 /// unvalidated song can yield values above 127. Call [`Song::validate`]
@@ -57,8 +62,6 @@ pub fn evaluate_song(song: &Song) -> Timeline {
     let track_audibilities = song_track_audibilities(song);
     let mut timeline_tracks = Vec::new();
     let mut timeline_events = Vec::new();
-    // Zipping with the audibility list keeps each track's original index,
-    // so silenced tracks do not shift the indices of the tracks after them.
     for (track_index, (song_track, track_audibility)) in
         song.tracks.iter().zip(track_audibilities).enumerate()
     {
@@ -81,7 +84,6 @@ pub fn evaluate_song(song: &Song) -> Timeline {
             }
         }));
     }
-    // sort_by_key is stable; the key is the documented ordering.
     timeline_events.sort_by_key(|event| (event.start_tick, event.track_index, event.pitch));
     Timeline {
         tracks: timeline_tracks,

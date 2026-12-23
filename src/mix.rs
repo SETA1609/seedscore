@@ -142,15 +142,15 @@ pub struct EffectiveMix {
 
 /// Combine a track's mix with the mix bus using integer arithmetic only.
 ///
-/// The effective volume is limited to [`MAX_VOLUME`](crate::song::MAX_VOLUME),
-/// so out-of-range input never wraps around to a quiet value.
+/// Products and sums are computed in wider integers (`u16` for volume, `i16`
+/// for pan) so that out-of-range input cannot overflow. The effective volume
+/// is limited to [`MAX_VOLUME`](crate::song::MAX_VOLUME) before the cast back
+/// to `u8`, so it never wraps around to a quiet value, and the pan is limited
+/// to `MIN_PAN..=MAX_PAN`.
 pub fn effective_mix(track_mix: &TrackMix, mix_bus: &MixBus) -> EffectiveMix {
-    // The product of two volumes can exceed u8, so it is computed in u16.
     let product_of_volumes = u16::from(track_mix.volume) * u16::from(mix_bus.volume);
-    // The quotient is limited before the cast to u8, so it cannot wrap.
     let limited_quotient = (product_of_volumes / u16::from(MAX_VOLUME)).min(u16::from(MAX_VOLUME));
     let effective_volume = limited_quotient as u8;
-    // The sum of two pans can exceed i8, so it is computed in i16 before clamping.
     let summed_pan = i16::from(track_mix.pan) + i16::from(mix_bus.pan);
     let effective_pan = summed_pan.clamp(i16::from(MIN_PAN), i16::from(MAX_PAN)) as i8;
     EffectiveMix {
