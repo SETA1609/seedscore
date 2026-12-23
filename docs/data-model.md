@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T04:45:43Z_
+_Last updated: 2026-12-23T04:49:05Z_
 
 ## Time
 
@@ -45,3 +45,20 @@ equal in all three keys keep their pattern order.
 | `track_index` | Position of the note's track in `Song::tracks`. |
 | `duration_ticks`, `pitch`, `velocity` | Copied from the track's event. |
 | `volume`, `pan` | The track's own mix for now; the mix bus (AE_S03_I02) and mute/solo (AE_S03_I03) are applied by later issues. |
+
+## Track mix and mix bus
+
+Mix values are integers. Volume is `0..=127` (`MAX_VOLUME` is full level);
+pan is `-64..=63` (negative is left, `CENTER_PAN` is 0).
+
+`effective_mix(track_mix, mix_bus)` combines a track with the bus:
+
+- volume is `track * bus / 127`, rounded down, computed in a wider integer;
+- pan is `track + bus`, limited to `-64..=63`.
+
+A bus at its defaults leaves the track mix unchanged. `evaluate_song` writes
+the effective volume and pan into every `TimelineEvent`.
+
+`Song::validate()` checks tracks by index (notes, then volume, then pan),
+then the bus, and returns the first `SongValidationError`. Its `Display`
+names the place, the value and the valid range.
