@@ -2,6 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::audibility::{song_track_audibilities, TrackAudibility};
+use crate::engine::evaluate;
+use crate::mix::effective_mix;
 use crate::song::Song;
 
 /// The effective mix of one audible track: one row per track, so that the
@@ -46,5 +49,37 @@ pub struct Timeline {
 /// track index, then pitch. Every audible track gets one [`TimelineTrack`];
 /// tracks that are muted or silenced by a solo get neither a row nor events.
 pub fn evaluate_song(song: &Song) -> Timeline {
-    unimplemented!("AE_S03_I06: evaluate song {}", song.name)
+    let track_audibilities = song_track_audibilities(song);
+    let mut timeline_tracks = Vec::new();
+    let mut timeline_events = Vec::new();
+    // Zipping with the audibility list keeps each track's original index,
+    // so silenced tracks do not shift the indices of the tracks after them.
+    for (track_index, (song_track, track_audibility)) in
+        song.tracks.iter().zip(track_audibilities).enumerate()
+    {
+        if track_audibility != TrackAudibility::Audible {
+            continue;
+        }
+        let effective_track_mix = effective_mix(&song_track.mix, &song.mix_bus);
+        timeline_tracks.push(TimelineTrack {
+            track_index,
+            volume: effective_track_mix.volume,
+            pan: effective_track_mix.pan,
+        });
+        timeline_events.extend(evaluate(&song_track.track).into_iter().map(|timed_event| {
+            TimelineEvent {
+                start_tick: timed_event.start_tick,
+                track_index,
+                duration_ticks: timed_event.duration_ticks,
+                pitch: timed_event.pitch,
+                velocity: timed_event.velocity,
+            }
+        }));
+    }
+    // sort_by_key is stable; the key is the documented ordering.
+    timeline_events.sort_by_key(|event| (event.start_tick, event.track_index, event.pitch));
+    Timeline {
+        tracks: timeline_tracks,
+        events: timeline_events,
+    }
 }
