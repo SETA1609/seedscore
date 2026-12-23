@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::engine::evaluate;
 use crate::song::Song;
 
 /// A sounding note of a song, tagged with its track and effective mix.
@@ -35,5 +36,28 @@ pub struct Timeline {
 /// Events of all audible tracks are merged and ordered by start tick, then
 /// track index, then pitch.
 pub fn evaluate_song(song: &Song) -> Timeline {
-    unimplemented!("AE_S03_I01: evaluate song {}", song.name)
+    let mut merged_events: Vec<TimelineEvent> = song
+        .tracks
+        .iter()
+        .enumerate()
+        .flat_map(|(track_index, song_track)| {
+            evaluate(&song_track.track)
+                .into_iter()
+                .map(move |timed_event| TimelineEvent {
+                    start_tick: timed_event.start_tick,
+                    track_index,
+                    duration_ticks: timed_event.duration_ticks,
+                    pitch: timed_event.pitch,
+                    velocity: timed_event.velocity,
+                    // Until the mix bus lands (AE_S03_I02), the track's own mix applies.
+                    volume: song_track.mix.volume,
+                    pan: song_track.mix.pan,
+                })
+        })
+        .collect();
+    // `sort_by_key` is stable, so events equal in all three keys keep their order.
+    merged_events.sort_by_key(|event| (event.start_tick, event.track_index, event.pitch));
+    Timeline {
+        events: merged_events,
+    }
 }
