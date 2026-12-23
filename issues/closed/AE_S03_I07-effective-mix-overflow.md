@@ -1,8 +1,10 @@
 # AE_S03_I07: effective_mix wraps on unvalidated volumes
 
-_Last updated: 2026-12-23T05:38:59Z_
+_Last updated: 2026-12-23T05:44:31Z_
 
 Opened: 2026-12-23
+Closed: 2026-12-23
+Reason: done - effective_mix limits the volume to MAX_VOLUME instead of wrapping
 
 ## Problem
 

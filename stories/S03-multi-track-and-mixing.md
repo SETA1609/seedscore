@@ -1,6 +1,6 @@
 # S03: Multi-track and mixing
 
-_Last updated: 2026-12-23T05:41:45Z_
+_Last updated: 2026-12-23T05:44:31Z_
 
 Status: in-progress
 
@@ -16,4 +16,4 @@ Create several tracks and mix them into one song with volume, pan, mute and solo
 - [QA_S03_I04](../issues/closed/QA_S03_I04-mixed-timeline-golden-vector.md): Golden vector for a mixed timeline
 - [AR_S03_I05](../issues/closed/AR_S03_I05-data-model-diagrams.md): Data model with UML and ER diagrams in third normal form
 - [AE_S03_I06](../issues/open/AE_S03_I06-normalize-the-timeline.md): Normalize the timeline output to third normal form
-- [AE_S03_I07](../issues/open/AE_S03_I07-effective-mix-overflow.md): effective_mix wraps on unvalidated volumes
+- [AE_S03_I07](../issues/closed/AE_S03_I07-effective-mix-overflow.md): effective_mix wraps on unvalidated volumes
