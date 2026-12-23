@@ -1,6 +1,6 @@
 # Tooling
 
-_Last updated: 2026-12-17T13:31:50Z_
+_Last updated: 2026-12-23T03:59:03Z_
 
 CI and DevOps tooling is Python 3, standard library only, in `tools/`
 (AGENTS.md section 10). Rust tests cover only the library.
@@ -9,6 +9,7 @@ CI and DevOps tooling is Python 3, standard library only, in `tools/`
 | --- | --- |
 | `python3 tools/check.py` | Runs every required check: rustfmt, clippy, `cargo test`, the docs check and the tool tests. Use it before each commit; CI runs it too. |
 | `python3 tools/check_docs.py` | Checks documentation conventions: UTC timestamps, issue IDs and roles, stories and roadmap, folder-is-status, one plan per branch. |
+| `python3 tools/check_ci_workflow.py [ROOT]` | Checks that `.github/workflows/ci.yml` triggers on pull requests, checks out the repository and only calls `python3 tools/check.py` (no `cargo` run lines). Its unit tests also run the check on the real workflow. |
 | `python3 tools/timestamp.py [FILE.md ...]` | Prints the current UTC timestamp, or sets the `_Last updated:_` line of the given files. |
 
 Tool tests:
@@ -17,5 +18,9 @@ Tool tests:
 python3 -m unittest discover -s tools/tests -t tools
 ```
 
-Planned: a GitHub Actions workflow that calls `tools/check.py`
-(issue DO_S02_I07).
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to
+`main`. It checks out the repository, installs the Rust toolchain pinned
+by `rust-toolchain.toml`, sets up Python 3 and runs
+`python3 tools/check.py`. All logic stays in the Python tool.

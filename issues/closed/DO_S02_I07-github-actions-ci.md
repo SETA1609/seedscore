@@ -1,8 +1,10 @@
 # DO_S02_I07: Run the checks in GitHub Actions
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-23T03:59:03Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-23
+Reason: done - workflow added in .github/workflows/ci.yml, guarded by tools/check_ci_workflow.py
 
 ## Problem
 
