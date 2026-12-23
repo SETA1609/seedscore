@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::engine::evaluate;
+use crate::mix::effective_mix;
 use crate::song::Song;
 
 /// A sounding note of a song, tagged with its track and effective mix.
@@ -41,6 +42,7 @@ pub fn evaluate_song(song: &Song) -> Timeline {
         .iter()
         .enumerate()
         .flat_map(|(track_index, song_track)| {
+            let track_effective_mix = effective_mix(&song_track.mix, &song.mix_bus);
             evaluate(&song_track.track)
                 .into_iter()
                 .map(move |timed_event| TimelineEvent {
@@ -49,9 +51,8 @@ pub fn evaluate_song(song: &Song) -> Timeline {
                     duration_ticks: timed_event.duration_ticks,
                     pitch: timed_event.pitch,
                     velocity: timed_event.velocity,
-                    // Until the mix bus lands (AE_S03_I02), the track's own mix applies.
-                    volume: song_track.mix.volume,
-                    pan: song_track.mix.pan,
+                    volume: track_effective_mix.volume,
+                    pan: track_effective_mix.pan,
                 })
         })
         .collect();
