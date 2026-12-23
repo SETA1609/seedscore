@@ -1,8 +1,10 @@
 # AE_S03_I03: Mute and solo
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-23T04:50:04Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-23
+Reason: done - mute and solo resolved as an explicit audibility state
 
 ## Problem
 
