@@ -1,6 +1,6 @@
 # S03: Multi-track and mixing
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-23T04:45:43Z_
 
 Status: planned
 
@@ -10,7 +10,7 @@ Create several tracks and mix them into one song with volume, pan, mute and solo
 
 ## Issues
 
-- [AE_S03_I01](../issues/open/AE_S03_I01-song-and-timeline-types.md): Song and timeline types
+- [AE_S03_I01](../issues/closed/AE_S03_I01-song-and-timeline-types.md): Song and timeline types
 - [AE_S03_I02](../issues/open/AE_S03_I02-track-mix-volume-and-pan.md): TrackMix with volume and pan
 - [AE_S03_I03](../issues/open/AE_S03_I03-mute-and-solo.md): Mute and solo
 - [QA_S03_I04](../issues/open/QA_S03_I04-mixed-timeline-golden-vector.md): Golden vector for a mixed timeline
