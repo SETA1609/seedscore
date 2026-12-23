@@ -4,11 +4,19 @@
 //! [`TimedEvent`] list every time. See `docs/` for design notes and
 //! `AGENTS.md` for contribution rules.
 
+pub mod audibility;
 pub mod engine;
+pub mod mix;
 pub mod model;
+pub mod song;
+pub mod timeline;
 
+pub use audibility::{resolve_track_audibility, song_track_audibilities, TrackAudibility};
 pub use engine::{evaluate, events_to_json_string, events_to_json_value, TimedEvent};
+pub use mix::{effective_mix, EffectiveMix, InvalidMixValue, SongValidationError};
 pub use model::{
     MidiField, Note, Pattern, Track, ValidationError, MIDI_MAX_VALUE, REST_VELOCITY,
     TICKS_PER_QUARTER_NOTE,
 };
+pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN};
+pub use timeline::{evaluate_song, Timeline, TimelineEvent, TimelineTrack};

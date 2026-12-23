@@ -1,8 +1,10 @@
 # QA_S03_I04: Golden vector for a mixed timeline
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-23T04:50:25Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-23
+Reason: done - golden vector passes against the S03 implementations
 
 ## Problem
 

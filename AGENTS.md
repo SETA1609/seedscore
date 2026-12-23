@@ -1,6 +1,6 @@
 # AGENTS.md
 
-_Last updated: 2026-12-17T13:41:52Z_
+_Last updated: 2026-12-23T06:06:19Z_
 
 Rules for any contributor, human or AI agent, working in this repository.
 Read this file before changing code. The rules apply to new code and to
@@ -97,6 +97,11 @@ not.
 - Design notes live in `docs/`. Update the relevant page when behaviour or
   the data model changes.
 - Every public item has a doc comment.
+- **Comments:** explain behaviour in doc comments (`///`, docstrings) and in
+  `docs/`, never in inline comments (`//`, `#`) inside bodies. Put the
+  reason, the edge case or the worked arithmetic in the item's doc comment,
+  or in the `docs/` page that describes the behaviour. Only shebang lines
+  and tool directives may stay as plain comments.
 - **Timestamps:** every Markdown file starts with its `# Title`, then a
   blank line, then `_Last updated: YYYY-MM-DDTHH:MM:SSZ_`: an ISO 8601
   date and time **in UTC**, with the `Z` suffix (for example
