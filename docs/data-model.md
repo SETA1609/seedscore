@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T04:50:04Z_
+_Last updated: 2026-12-23T04:50:25Z_
 
 ## Time
 
@@ -79,3 +79,12 @@ is one `match` over (mute, solo, any track soloed) that returns a
 Mute wins over solo, but a muted soloed track still counts as soloed, so it
 silences the tracks that are not soloed. `evaluate_song` skips tracks that
 are not `Audible`; track indices do not shift.
+
+## Mixed-timeline golden vector
+
+`tests/mixed_timeline_golden.rs` serializes the timeline of a fixed song
+(volume, pan, mute, solo and the mix bus together) with
+`serde_json::to_string_pretty` and compares it byte for byte with
+`tests/golden/mixed_timeline.json`. The golden file was worked out by hand
+from the mix rules, not copied from engine output. Changing it needs the
+reason in the pull request (AGENTS.md section 4).

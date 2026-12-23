@@ -1,50 +1,37 @@
-# Plan: Mute and solo
+# Plan: Golden vector for a mixed timeline
 
-_Last updated: 2026-12-22T12:32:48Z_
+_Last updated: 2026-12-22T09:45:54Z_
 
-Issue: AE_S03_I03
+Issue: QA_S03_I04
 
 ## Problem
 
-Arranging a song needs quick ways to silence tracks or hear one alone.
+Multi-track mixing must be protected byte for byte, like single-track
+evaluation.
 
 ## Goal
 
-If any track is soloed, only soloed tracks sound. Muted tracks never sound.
-
-## Interface (`src/audibility.rs`)
-
-Declared with the red tests; bodies are unimplemented until the
-implementation commit.
-
-- `TrackAudibility` (`Audible`, `SilencedByMute`, `SilencedBySolo`)
-- `resolve_track_audibility(track_mix: &TrackMix, any_track_is_soloed: bool)
-  -> TrackAudibility`
-- `song_track_audibilities(song: &Song) -> Vec<TrackAudibility>`
+A fixed song using volume, pan, mute, solo and the mix bus is compared byte
+for byte with `tests/golden/mixed_timeline.json`.
 
 ## Design
 
-`resolve_track_audibility` is one `match` over (mute, solo, any track
-soloed) that returns a `TrackAudibility` state (AGENTS.md rule 3):
-
-| Mute | Solo | Any track soloed | Result |
-| --- | --- | --- | --- |
-| yes | any | any | `SilencedByMute` |
-| no | yes | any | `Audible` |
-| no | no | yes | `SilencedBySolo` |
-| no | no | no | `Audible` |
-
-A track that is both muted and soloed stays silent but still counts as
-soloed, so it silences the tracks that are not soloed.
-
-`song_track_audibilities` applies this to every track, and `evaluate_song`
-skips tracks that are not `Audible`. Track indices do not shift.
+- Four tracks: soloed lead, soloed bass, a pad silenced by the solos, and
+  drums that are both muted and soloed.
+- The bus volume forces rounding down (100 * 100 / 127 = 78) and the bus pan
+  pushes the lead past the left edge (-20 - 50, limited to -64).
+- Lead and bass share start ticks, so track order is covered.
+- The golden file was worked out from the rules in the S03 issues, not
+  copied from engine output.
+- The timeline is serialized with `serde_json::to_string_pretty` in the
+  test. A public timeline exporter belongs to DE_S05_I02.
 
 ## Tests
 
-`tests/mute_and_solo.rs`. `silenced_tracks_emit_no_events` needs AE_S03_I01
-merged first; the others depend only on this issue.
+`tests/mixed_timeline_golden.rs`. This issue adds no library code: its
+tests turn green once AE_S03_I01, AE_S03_I02 and AE_S03_I03 are merged into
+the story branch and that branch is merged in here.
 
 ## Out of scope
 
-Volume and pan (AE_S03_I02).
+Seeded golden vectors (QA_S06_I03).

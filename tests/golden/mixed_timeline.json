@@ -1,0 +1,49 @@
+{
+  "events": [
+    {
+      "start_tick": 0,
+      "track_index": 0,
+      "duration_ticks": 960,
+      "pitch": 60,
+      "velocity": 100,
+      "volume": 78,
+      "pan": -64
+    },
+    {
+      "start_tick": 0,
+      "track_index": 1,
+      "duration_ticks": 1920,
+      "pitch": 36,
+      "velocity": 120,
+      "volume": 100,
+      "pan": -40
+    },
+    {
+      "start_tick": 960,
+      "track_index": 0,
+      "duration_ticks": 480,
+      "pitch": 64,
+      "velocity": 90,
+      "volume": 78,
+      "pan": -64
+    },
+    {
+      "start_tick": 1920,
+      "track_index": 0,
+      "duration_ticks": 1920,
+      "pitch": 67,
+      "velocity": 110,
+      "volume": 78,
+      "pan": -64
+    },
+    {
+      "start_tick": 1920,
+      "track_index": 1,
+      "duration_ticks": 1920,
+      "pitch": 43,
+      "velocity": 115,
+      "volume": 100,
+      "pan": -40
+    }
+  ]
+}
