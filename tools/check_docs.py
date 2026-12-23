@@ -11,6 +11,8 @@ Rules checked:
   no `Reason:`, closed issues have `Reason: done|deferred|not-doing - ...`;
 - every story is linked from docs/roadmap.md and has a known `Status:`;
 - the product documents (vision, mission, roadmap, roles) exist;
+- docs/data-model.md, when present, has a mermaid `classDiagram`, a mermaid
+  `erDiagram` and the sections `## Model type` and `## Normal forms`;
 - the retired docs/plans/ folder does not exist (one plan per branch).
 
 Usage: python3 tools/check_docs.py [REPOSITORY_ROOT]
@@ -46,6 +48,12 @@ REQUIRED_DOCUMENT_PATHS = (
     ROADMAP_DOCUMENT_PATH,
     ROLES_DOCUMENT_PATH,
 )
+DATA_MODEL_DOCUMENT_PATH = "docs/data-model.md"
+MERMAID_FENCE_OPENING = "```mermaid"
+CLASS_DIAGRAM_KEYWORD = "classDiagram"
+ER_DIAGRAM_KEYWORD = "erDiagram"
+MODEL_TYPE_HEADING = "## Model type"
+NORMAL_FORMS_HEADING = "## Normal forms"
 RETIRED_PLANS_DIRECTORY_PATH = "docs/plans"
 FOLDER_INDEX_FILE_NAME = "README.md"
 SKIPPED_DIRECTORY_NAMES = frozenset({"target", ".git", "__pycache__"})
@@ -209,6 +217,24 @@ def find_missing_required_documents(repository_root: Path) -> list[str]:
         for document_path in REQUIRED_DOCUMENT_PATHS
         if not (repository_root / document_path).is_file()
     ]
+
+
+class DataModelRequirement(enum.Enum):
+    """One thing docs/data-model.md must contain."""
+
+    CLASS_DIAGRAM = "a mermaid classDiagram block"
+    ER_DIAGRAM = "a mermaid erDiagram block"
+    MODEL_TYPE_SECTION = "a `## Model type` section"
+    NORMAL_FORMS_SECTION = "a `## Normal forms` section"
+
+
+def find_missing_data_model_requirements(data_model_text: str) -> list[DataModelRequirement]:
+    """Requirements the data model document does not meet, in enum order.
+
+    A diagram counts only when its keyword is the first non-blank line inside
+    a ```mermaid fence. A heading counts only as a whole line.
+    """
+    raise NotImplementedError("AR_S03_I05: implemented in the next commit")
 
 
 def read_known_role_codes(repository_root: Path) -> set[str]:

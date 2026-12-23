@@ -169,6 +169,59 @@ class CollectViolationsTests(unittest.TestCase):
         self.assertTrue(any(violation.startswith("docs/roadmap.md") for violation in violations), violations)
 
 
+VALID_DATA_MODEL_BODY = (
+    "## Model type\n\ntext\n\n```mermaid\nclassDiagram\n  class Song\n```\n\n"
+    "```mermaid\nerDiagram\n  SONG ||--o{ SONG_TRACK : has\n```\n\n## Normal forms\n\ntext\n"
+)
+ALL_DATA_MODEL_REQUIREMENTS = list(check_docs.DataModelRequirement)
+
+
+class DataModelRequirementTests(unittest.TestCase):
+    def test_complete_document_has_nothing_missing(self) -> None:
+        self.assertEqual(check_docs.find_missing_data_model_requirements(VALID_DATA_MODEL_BODY), [])
+
+    def test_empty_document_misses_everything_in_enum_order(self) -> None:
+        self.assertEqual(check_docs.find_missing_data_model_requirements(""), ALL_DATA_MODEL_REQUIREMENTS)
+
+    def test_missing_er_diagram_is_reported(self) -> None:
+        without_er_diagram = VALID_DATA_MODEL_BODY.replace("erDiagram", "flowchart TD")
+        self.assertEqual(
+            check_docs.find_missing_data_model_requirements(without_er_diagram),
+            [check_docs.DataModelRequirement.ER_DIAGRAM],
+        )
+
+    def test_missing_normal_forms_section_is_reported(self) -> None:
+        without_section = VALID_DATA_MODEL_BODY.replace("## Normal forms", "## Something else")
+        self.assertEqual(
+            check_docs.find_missing_data_model_requirements(without_section),
+            [check_docs.DataModelRequirement.NORMAL_FORMS_SECTION],
+        )
+
+    def test_missing_model_type_section_is_reported(self) -> None:
+        without_section = VALID_DATA_MODEL_BODY.replace("## Model type", "## Kinds")
+        self.assertEqual(
+            check_docs.find_missing_data_model_requirements(without_section),
+            [check_docs.DataModelRequirement.MODEL_TYPE_SECTION],
+        )
+
+
+class DataModelDocumentInRepositoryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_directory.cleanup)
+        self.repository_root = Path(self.temporary_directory.name)
+        build_minimal_repository(self.repository_root)
+
+    def test_incomplete_data_model_is_reported(self) -> None:
+        write_markdown(self.repository_root / "docs/data-model.md", "Data model", "Just text.\n")
+        violations = check_docs.collect_violations(self.repository_root)
+        self.assertTrue(any("docs/data-model.md" in violation and "classDiagram" in violation for violation in violations), violations)
+
+    def test_complete_data_model_is_accepted(self) -> None:
+        write_markdown(self.repository_root / "docs/data-model.md", "Data model", VALID_DATA_MODEL_BODY)
+        self.assertEqual(check_docs.collect_violations(self.repository_root), [])
+
+
 class RealRepositoryTests(unittest.TestCase):
     def test_this_repository_follows_the_conventions(self) -> None:
         self.assertEqual(check_docs.collect_violations(REPOSITORY_ROOT), [])
