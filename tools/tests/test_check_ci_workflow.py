@@ -19,6 +19,8 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - uses: actions/checkout@v4
       - run: rustup show active-toolchain || rustup toolchain install
@@ -33,6 +35,9 @@ WORKFLOW_WITHOUT_CHECKOUT_FIXTURE = VALID_WORKFLOW_FIXTURE.replace(
 )
 WORKFLOW_WITHOUT_CHECK_STEP_FIXTURE = VALID_WORKFLOW_FIXTURE.replace(
     "      - run: python3 tools/check.py\n", ""
+)
+WORKFLOW_WITHOUT_SHA256_FIXTURE = VALID_WORKFLOW_FIXTURE.replace(
+    "    env:\n      GIT_DEFAULT_HASH: sha256\n", ""
 )
 WORKFLOW_WITH_CARGO_FIXTURE = VALID_WORKFLOW_FIXTURE + "      - run: cargo test\n"
 
@@ -59,6 +64,12 @@ class FindWorkflowViolationsTests(unittest.TestCase):
             [WorkflowViolation.MISSING_CHECK_STEP],
         )
 
+    def test_missing_sha256_object_format_is_reported(self) -> None:
+        self.assertEqual(
+            check_ci_workflow.find_workflow_violations(WORKFLOW_WITHOUT_SHA256_FIXTURE),
+            [WorkflowViolation.MISSING_SHA256_OBJECT_FORMAT],
+        )
+
     def test_cargo_in_run_line_is_reported(self) -> None:
         self.assertEqual(
             check_ci_workflow.find_workflow_violations(WORKFLOW_WITH_CARGO_FIXTURE),
@@ -72,6 +83,7 @@ class FindWorkflowViolationsTests(unittest.TestCase):
                 WorkflowViolation.MISSING_PULL_REQUEST_TRIGGER,
                 WorkflowViolation.MISSING_CHECKOUT_STEP,
                 WorkflowViolation.MISSING_CHECK_STEP,
+                WorkflowViolation.MISSING_SHA256_OBJECT_FORMAT,
             ],
         )
 
