@@ -1,8 +1,8 @@
 //! AE_S03_I07: effective_mix never reports a volume above MAX_VOLUME.
 
 use seedscore::{
-    effective_mix, evaluate_song, MixBus, Note, Pattern, Song, SongTrack, Track, TrackMix,
-    MAX_PAN, MAX_VOLUME, MIN_PAN,
+    effective_mix, evaluate_song, MixBus, Note, Pattern, Song, SongTrack, Track, TrackMix, MAX_PAN,
+    MAX_VOLUME, MIN_PAN,
 };
 
 const MIDI_C4: u8 = 60;
@@ -56,7 +56,10 @@ fn silent_track_stays_silent_whatever_the_bus() {
 
 #[test]
 fn valid_volumes_still_round_down() {
-    let effective = effective_mix(&track_mix(MID_TRACK_VOLUME, 0), &mix_bus(MID_TRACK_VOLUME, 0));
+    let effective = effective_mix(
+        &track_mix(MID_TRACK_VOLUME, 0),
+        &mix_bus(MID_TRACK_VOLUME, 0),
+    );
     assert_eq!(effective.volume, ROUNDED_DOWN_MID_VOLUME);
 }
 
