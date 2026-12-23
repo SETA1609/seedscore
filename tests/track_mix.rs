@@ -151,12 +151,33 @@ fn validate_rejects_out_of_range_mix_bus() {
             },
             InvalidMixValue::Pan(PAN_ABOVE_MAXIMUM),
         ),
+        (
+            MixBus {
+                volume: MAX_VOLUME,
+                pan: PAN_BELOW_MINIMUM,
+            },
+            InvalidMixValue::Pan(PAN_BELOW_MINIMUM),
+        ),
     ] {
         assert_eq!(
             build_song(&[TrackMix::default()], mix_bus).validate(),
             Err(SongValidationError::InvalidMixBus { invalid_value })
         );
     }
+}
+
+#[test]
+fn validate_reports_the_mix_bus_volume_before_its_pan() {
+    let mix_bus = MixBus {
+        volume: VOLUME_ABOVE_MAXIMUM,
+        pan: PAN_BELOW_MINIMUM,
+    };
+    assert_eq!(
+        build_song(&[TrackMix::default()], mix_bus).validate(),
+        Err(SongValidationError::InvalidMixBus {
+            invalid_value: InvalidMixValue::Volume(VOLUME_ABOVE_MAXIMUM),
+        })
+    );
 }
 
 #[test]

@@ -10,8 +10,8 @@ Rules checked:
 - the issue folder is the only status: no `Status:` line, open issues have
   no `Reason:`, closed issues have `Reason: done|deferred|not-doing - ...`;
 - every story is linked from docs/roadmap.md and has a known `Status:`;
-- the product documents (vision, mission, roadmap, roles) exist;
-- docs/data-model.md, when present, has a mermaid `classDiagram`, a mermaid
+- the product documents (vision, mission, roadmap, roles, data model) exist;
+- docs/data-model.md has a mermaid `classDiagram`, a mermaid
   `erDiagram` and the sections `## Model type` and `## Normal forms`;
 - the retired docs/plans/ folder does not exist (one plan per branch).
 
@@ -42,13 +42,14 @@ ROLES_DOCUMENT_PATH = "docs/roles.md"
 ROADMAP_DOCUMENT_PATH = "docs/roadmap.md"
 VISION_DOCUMENT_PATH = "docs/vision.md"
 MISSION_DOCUMENT_PATH = "docs/mission.md"
+DATA_MODEL_DOCUMENT_PATH = "docs/data-model.md"
 REQUIRED_DOCUMENT_PATHS = (
     VISION_DOCUMENT_PATH,
     MISSION_DOCUMENT_PATH,
     ROADMAP_DOCUMENT_PATH,
     ROLES_DOCUMENT_PATH,
+    DATA_MODEL_DOCUMENT_PATH,
 )
-DATA_MODEL_DOCUMENT_PATH = "docs/data-model.md"
 MERMAID_FENCE_OPENING = "```mermaid"
 CLASS_DIAGRAM_KEYWORD = "classDiagram"
 ER_DIAGRAM_KEYWORD = "erDiagram"

@@ -11,6 +11,10 @@ from check_docs import IssueFolder
 
 VALID_TIMESTAMP_LINE = "_Last updated: 2026-12-17T13:25:00Z_"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+VALID_DATA_MODEL_BODY = (
+    "## Model type\n\ntext\n\n```mermaid\nclassDiagram\n  class Song\n```\n\n"
+    "```mermaid\nerDiagram\n  SONG ||--o{ SONG_TRACK : has\n```\n\n## Normal forms\n\ntext\n"
+)
 
 
 def write_markdown(file_path: Path, title: str, body: str = "") -> None:
@@ -24,6 +28,7 @@ def build_minimal_repository(repository_root: Path) -> None:
     write_markdown(repository_root / "docs/roadmap.md", "Roadmap", "[S01](../stories/S01-first.md)\n")
     write_markdown(repository_root / "docs/vision.md", "Vision")
     write_markdown(repository_root / "docs/mission.md", "Mission")
+    write_markdown(repository_root / "docs/data-model.md", "Data model", VALID_DATA_MODEL_BODY)
     write_markdown(repository_root / "stories/S01-first.md", "S01: First", "Status: in-progress\n\n- DE_S01_I01\n- DE_S01_I02\n")
     write_markdown(repository_root / "issues/open/DE_S01_I01-load-data.md", "DE_S01_I01: Load data", "Opened: 2026-12-17\n")
     write_markdown(
@@ -169,10 +174,6 @@ class CollectViolationsTests(unittest.TestCase):
         self.assertTrue(any(violation.startswith("docs/roadmap.md") for violation in violations), violations)
 
 
-VALID_DATA_MODEL_BODY = (
-    "## Model type\n\ntext\n\n```mermaid\nclassDiagram\n  class Song\n```\n\n"
-    "```mermaid\nerDiagram\n  SONG ||--o{ SONG_TRACK : has\n```\n\n## Normal forms\n\ntext\n"
-)
 ALL_DATA_MODEL_REQUIREMENTS = list(check_docs.DataModelRequirement)
 
 
@@ -216,6 +217,12 @@ class DataModelDocumentInRepositoryTests(unittest.TestCase):
         write_markdown(self.repository_root / "docs/data-model.md", "Data model", "Just text.\n")
         violations = check_docs.collect_violations(self.repository_root)
         self.assertTrue(any("docs/data-model.md" in violation and "classDiagram" in violation for violation in violations), violations)
+
+    def test_missing_data_model_is_reported_once(self) -> None:
+        (self.repository_root / "docs/data-model.md").unlink()
+        violations = check_docs.collect_violations(self.repository_root)
+        data_model_violations = [violation for violation in violations if "docs/data-model.md" in violation]
+        self.assertEqual(data_model_violations, ["docs/data-model.md: required document is missing"])
 
     def test_complete_data_model_is_accepted(self) -> None:
         write_markdown(self.repository_root / "docs/data-model.md", "Data model", VALID_DATA_MODEL_BODY)

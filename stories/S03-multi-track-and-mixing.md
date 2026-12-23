@@ -1,6 +1,6 @@
 # S03: Multi-track and mixing
 
-_Last updated: 2026-12-23T06:06:50Z_
+_Last updated: 2026-12-23T13:43:03Z_
 
 Status: done
 
@@ -18,3 +18,4 @@ Create several tracks and mix them into one song with volume, pan, mute and solo
 - [AE_S03_I06](../issues/closed/AE_S03_I06-normalize-the-timeline.md): Normalize the timeline output to third normal form
 - [AE_S03_I07](../issues/closed/AE_S03_I07-effective-mix-overflow.md): effective_mix wraps on unvalidated volumes
 - [TW_S03_I08](../issues/closed/TW_S03_I08-behaviour-in-docs-not-comments.md): Explain behaviour in doc comments and docs, not inline comments
+- [QA_S03_I09](../issues/closed/QA_S03_I09-close-review-gaps.md): Close the low-severity S03 review gaps

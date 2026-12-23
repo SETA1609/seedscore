@@ -1,6 +1,6 @@
 # Normal forms
 
-_Last updated: 2026-12-23T05:46:22Z_
+_Last updated: 2026-12-23T13:24:33Z_
 
 ## The idea
 
@@ -35,11 +35,13 @@ JSON files may nest and embed owned parts (see "Model type" in
 
 Before AE_S03_I06, `TimelineEvent` had `track_index`, `volume` and `pan`. Volume and pan are
 fixed by the track (its mix combined with the bus), so
-`track_index` -> `volume`, `pan` while `track_index` is not the key of the
-event. That is a transitive dependency: not 3NF. Every event of a track
+(`song_id`, `track_index`) -> `volume`, `pan` while `track_index` is not part
+of the key of the event, which is (`song_id`, `event_index`). That is a transitive dependency: not 3NF. Every event of a track
 repeats the same two numbers. The fix, now in the code, is a second table,
 `TimelineTrack { track_index, volume, pan }`, while events keep only
-`track_index`.
+`track_index`. In the logical model both tables carry `song_id` as part of
+their keys; the Rust and JSON `Timeline` leaves it out because one timeline
+belongs to one song.
 
 ## Where it is in the code
 

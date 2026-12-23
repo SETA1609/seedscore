@@ -53,6 +53,11 @@ pub struct Timeline {
 /// tracks do not shift the indices of the tracks after them. Events are
 /// sorted with a stable sort, so events equal in all three keys keep their
 /// pattern order.
+///
+/// The song is not validated. The effective volume and pan are limited to
+/// their ranges, but pitch and velocity are copied unchanged, so an
+/// unvalidated song can yield values above 127. Call [`Song::validate`]
+/// first when MIDI-range values are required.
 pub fn evaluate_song(song: &Song) -> Timeline {
     let track_audibilities = song_track_audibilities(song);
     let mut timeline_tracks = Vec::new();
