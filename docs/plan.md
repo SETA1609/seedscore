@@ -1,32 +1,37 @@
-# Plan: Run the checks in GitHub Actions
+# Plan: Vendor crates for offline builds
 
-_Last updated: 2026-12-23T03:59:03Z_
+_Last updated: 2026-12-23T04:00:47Z_
 
-Issue: DO_S02_I07
+Issue: DO_S02_I08
 
 ## Problem
 
-Checks only run when a contributor remembers to run them locally. Pull
-requests have no CI beyond a secrets scan.
+The guideline desktop has no internet, so `cargo` cannot download
+dependencies there.
 
 ## Goal
 
-Every pull request shows a passing or failing check from a GitHub Actions
-workflow that runs `python3 tools/check.py`.
+`cargo build --offline` and `tools/check.py` pass with the network
+disabled. This branch delivers the Python guard; the vendored sources
+need a machine with Rust (see "Out of scope").
 
 ## Design
 
-- `.github/workflows/ci.yml`: triggers on `pull_request` and pushes to
-  `main`; checks out the repository, installs the Rust toolchain pinned
-  by `rust-toolchain.toml`, sets up Python 3 and runs
-  `python3 tools/check.py`. No other logic (AGENTS.md section 10).
-- `tools/check_ci_workflow.py`: stdlib-only guard that reads the workflow
-  and reports violations (missing trigger, missing checkout, missing
-  `python3 tools/check.py` step, any `cargo` command in a `run:` line,
-  commented-out lines do not count). Its unit tests in `tools/tests/`
-  also check the real workflow file, so `tools/check.py` keeps CI honest.
-- `docs/tooling.md` lists the new tool and the workflow.
+- `tools/check_vendor.py`: stdlib-only tool that reads `Cargo.lock` and the
+  `vendor/` directory and reports problems: no `vendor/` directory, a
+  locked registry package with no vendored copy, a vendored copy whose
+  `.cargo-checksum.json` `package` value differs from the `Cargo.lock`
+  checksum, and vendored directories that `Cargo.lock` does not list.
+  Both `vendor/<name>` and `vendor/<name>-<version>` layouts are accepted
+  (`cargo vendor` uses the second when several versions exist).
+- Unit tests in `tools/tests/` build fake lock files and vendor trees in
+  temporary directories.
+- `docs/tooling.md` lists the tool.
 
-## Out of scope
+## Out of scope (needs a machine with Rust and network)
 
-Release automation, caching, a build matrix, vendoring (DO_S02_I08).
+- Running `cargo vendor` and committing `vendor/`.
+- `.cargo/config.toml` that points cargo at `vendor/`: adding it before
+  `vendor/` exists would break every build.
+- Adding the tool to `tools/check.py`: it fails until `vendor/` exists.
+- Closing DO_S02_I08: stays open until those three steps are done.
