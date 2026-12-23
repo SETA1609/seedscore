@@ -1,8 +1,10 @@
 # AE_S03_I01: Song and timeline types
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-23T04:45:43Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-23
+Reason: done - evaluate_song merges all tracks into one ordered timeline
 
 ## Problem
 

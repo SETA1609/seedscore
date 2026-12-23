@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-23T04:45:43Z_
 
 ## Time
 
@@ -29,3 +29,19 @@ A `Track` is a `name` plus one `Pattern`.
 
 `evaluate` emits one `TimedEvent { start_tick, duration_ticks, pitch, velocity }`
 per pitched note. Rests emit nothing but move the start of the next note.
+
+## Song and timeline
+
+A `Song` is a `name`, an ordered list of `SongTrack { track, mix }` and a
+`MixBus`. A track's position in the list is its **track index**.
+`evaluate_song(&Song) -> Timeline` evaluates every track with `evaluate`,
+tags each event with its track index and merges them into one list ordered
+by start tick, then track index, then pitch. The sort is stable, so events
+equal in all three keys keep their pattern order.
+
+| `TimelineEvent` field | Meaning |
+| --- | --- |
+| `start_tick` | Start of the note, counted from the start of the song. |
+| `track_index` | Position of the note's track in `Song::tracks`. |
+| `duration_ticks`, `pitch`, `velocity` | Copied from the track's event. |
+| `volume`, `pan` | The track's own mix for now; the mix bus (AE_S03_I02) and mute/solo (AE_S03_I03) are applied by later issues. |
