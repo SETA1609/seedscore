@@ -1,8 +1,10 @@
 # DO_S02_I10: CI checkout fails on this SHA-256 repository
 
-_Last updated: 2026-12-23T04:42:22Z_
+_Last updated: 2026-12-23T04:43:11Z_
 
 Opened: 2026-12-23
+Closed: 2026-12-23
+Reason: done - GIT_DEFAULT_HASH: sha256 set in ci.yml and required by tools/check_ci_workflow.py
 
 ## Problem
 

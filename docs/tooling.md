@@ -1,6 +1,6 @@
 # Tooling
 
-_Last updated: 2026-12-23T04:21:38Z_
+_Last updated: 2026-12-23T04:43:11Z_
 
 CI and DevOps tooling is Python 3, standard library only, in `tools/`
 (AGENTS.md section 10). Rust tests cover only the library.
@@ -25,6 +25,11 @@ python3 -m unittest discover -s tools/tests -t tools
 `main`. It checks out the repository, installs the Rust toolchain pinned
 by `rust-toolchain.toml`, sets up Python 3 and runs
 `python3 tools/check.py`. All logic stays in the Python tool.
+
+The job sets `GIT_DEFAULT_HASH: sha256` because this repository uses
+SHA-256 object ids and `actions/checkout` otherwise fails with
+`couldn't find remote ref` (upstream issue actions/checkout#1843).
+`tools/check_ci_workflow.py` requires the setting.
 
 ## Vendored crates (DO_S02_I08, in progress)
 
