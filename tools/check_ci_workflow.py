@@ -19,16 +19,25 @@ Standard library only.
 from __future__ import annotations
 
 import enum
+import re
 import sys
 from pathlib import Path
 
 CI_WORKFLOW_RELATIVE_PATH = ".github/workflows/ci.yml"
 REQUIRED_CHECK_COMMAND = "python3 tools/check.py"
 PULL_REQUEST_TRIGGER = "pull_request"
+PULL_REQUEST_TRIGGER_KEY = "pull_request:"
+INLINE_TRIGGER_KEY = "on:"
 CHECKOUT_ACTION = "actions/checkout"
 RUN_LINE_PREFIX = "run:"
+LIST_ITEM_PREFIX = "- "
 CARGO_COMMAND_PREFIX = "cargo"
 COMMENT_PREFIX = "#"
+INLINE_TRIGGER_SEPARATOR_PATTERN = r"[\s,\[\]]+"
+DEFAULT_REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+EXIT_CODE_SUCCESS = 0
+EXIT_CODE_FAILURE = 1
+CI_WORKFLOW_OK_MESSAGE = "CI workflow: OK"
 
 
 class WorkflowViolation(enum.Enum):
@@ -41,19 +50,87 @@ class WorkflowViolation(enum.Enum):
     CARGO_COMMAND_IN_RUN_LINE = "a run line calls cargo directly instead of tools/check.py"
 
 
+def list_active_stripped_lines(workflow_text: str) -> list[str]:
+    """Return the stripped lines of the workflow, without blank or commented-out lines."""
+    active_stripped_lines: list[str] = []
+    for raw_line in workflow_text.splitlines():
+        stripped_line = raw_line.strip()
+        if not stripped_line or stripped_line.startswith(COMMENT_PREFIX):
+            continue
+        active_stripped_lines.append(stripped_line)
+    return active_stripped_lines
+
+
+def read_run_command_value(stripped_line: str) -> str | None:
+    """Return the command after `run:` on a line, or None if the line is not a run line."""
+    without_list_item = stripped_line
+    if without_list_item.startswith(LIST_ITEM_PREFIX):
+        without_list_item = without_list_item[len(LIST_ITEM_PREFIX):].lstrip()
+    if not without_list_item.startswith(RUN_LINE_PREFIX):
+        return None
+    return without_list_item[len(RUN_LINE_PREFIX):].strip()
+
+
+def declares_pull_request_trigger(stripped_line: str) -> bool:
+    """Return True if the line is an inline `on:` list naming pull_request, or a `pull_request:` key."""
+    if stripped_line.startswith(PULL_REQUEST_TRIGGER_KEY):
+        return True
+    if not stripped_line.startswith(INLINE_TRIGGER_KEY):
+        return False
+    inline_value = stripped_line[len(INLINE_TRIGGER_KEY):]
+    inline_tokens = re.split(INLINE_TRIGGER_SEPARATOR_PATTERN, inline_value)
+    return PULL_REQUEST_TRIGGER in inline_tokens
+
+
+def starts_with_cargo_command(run_command_value: str) -> bool:
+    """Return True if the run command's first word is `cargo`."""
+    command_words = run_command_value.split()
+    return bool(command_words) and command_words[0] == CARGO_COMMAND_PREFIX
+
+
 def find_workflow_violations(workflow_text: str) -> list[WorkflowViolation]:
     """Return every rule the workflow text breaks, in enum order."""
-    raise NotImplementedError("DO_S02_I07: implemented in the next commit")
+    active_stripped_lines = list_active_stripped_lines(workflow_text)
+    run_command_values = [
+        run_command_value
+        for run_command_value in (read_run_command_value(line) for line in active_stripped_lines)
+        if run_command_value is not None
+    ]
+
+    violations: list[WorkflowViolation] = []
+    if not any(declares_pull_request_trigger(line) for line in active_stripped_lines):
+        violations.append(WorkflowViolation.MISSING_PULL_REQUEST_TRIGGER)
+    if not any(CHECKOUT_ACTION in line for line in active_stripped_lines):
+        violations.append(WorkflowViolation.MISSING_CHECKOUT_STEP)
+    if not any(REQUIRED_CHECK_COMMAND in value for value in run_command_values):
+        violations.append(WorkflowViolation.MISSING_CHECK_STEP)
+    if any(starts_with_cargo_command(value) for value in run_command_values):
+        violations.append(WorkflowViolation.CARGO_COMMAND_IN_RUN_LINE)
+    return violations
 
 
 def find_repository_violations(repository_root: Path) -> list[WorkflowViolation]:
     """Read the workflow under `repository_root` and check it."""
-    raise NotImplementedError("DO_S02_I07: implemented in the next commit")
+    workflow_path = repository_root / CI_WORKFLOW_RELATIVE_PATH
+    if not workflow_path.is_file():
+        return [WorkflowViolation.MISSING_WORKFLOW_FILE]
+    return find_workflow_violations(workflow_path.read_text(encoding="utf-8"))
 
 
 def main() -> int:
     """Command line entry point; returns the process exit code."""
-    raise NotImplementedError("DO_S02_I07: implemented in the next commit")
+    if len(sys.argv) > 1:
+        repository_root = Path(sys.argv[1])
+    else:
+        repository_root = DEFAULT_REPOSITORY_ROOT
+
+    violations = find_repository_violations(repository_root)
+    if not violations:
+        print(CI_WORKFLOW_OK_MESSAGE)
+        return EXIT_CODE_SUCCESS
+    for violation in violations:
+        print(violation.value)
+    return EXIT_CODE_FAILURE
 
 
 if __name__ == "__main__":
