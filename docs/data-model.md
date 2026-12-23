@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T05:46:22Z_
+_Last updated: 2026-12-23T13:24:33Z_
 
 ## Model type
 
@@ -115,6 +115,15 @@ Songs, tracks and events have no stored id in Rust: a value's place in its
 list is its identity, so `song_id`, `track_id` and `event_index` exist only
 in this logical model.
 
+The timeline tables are keyed by the song as well, so that they can
+reference `SONG_TRACK`, whose key is (`song_id`, `track_index`):
+`TIMELINE_TRACK` has the key (`song_id`, `track_index`), which is also its
+foreign key to `SONG_TRACK`, and `TIMELINE_EVENT` has the key (`song_id`,
+`event_index`) with the foreign key (`song_id`, `track_index`) to
+`TIMELINE_TRACK`. `song_id` is implicit in the Rust and JSON `Timeline`:
+one `Timeline` belongs to exactly one song, so the column would repeat one
+value in every row. The structs and the JSON therefore do not contain it.
+
 ```mermaid
 erDiagram
   SONG ||--o{ SONG_TRACK : "has, in order"
@@ -155,14 +164,16 @@ erDiagram
     bool solo
   }
   TIMELINE_TRACK {
-    int track_index PK
+    int song_id PK, FK
+    int track_index PK, FK "position in the song"
     int volume "effective, after the bus"
     int pan "effective, after the bus"
   }
   TIMELINE_EVENT {
+    int song_id PK, FK
     int event_index PK "position in the sorted timeline"
     int start_tick
-    int track_index FK
+    int track_index FK "with song_id, references TIMELINE_TRACK"
     int duration_ticks
     int pitch
     int velocity
@@ -171,7 +182,8 @@ erDiagram
 
 `NOTE` without a `SOUNDING_NOTE` row is a rest. `TIMELINE_TRACK` and
 `TIMELINE_EVENT` are derived: they are computed from the song, never
-stored, and one set exists per evaluation. A note's start tick is not stored
+stored, and one set exists per song and evaluation (the `song_id` in their
+keys). A note's start tick is not stored
 on `NOTE`; it is the sum of the durations before it and is computed by
 `evaluate`.
 
@@ -184,8 +196,8 @@ on `NOTE`; it is the sum of the durations before it and is computed by
 | `NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `duration_ticks` |
 | `SOUNDING_NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `pitch`, `velocity` |
 | `SONG_TRACK` | (`song_id`, `track_index`) | (`song_id`, `track_index`) -> `track_id`, `volume`, `pan`, `mute`, `solo` |
-| `TIMELINE_TRACK` | `track_index` | `track_index` -> `volume`, `pan` |
-| `TIMELINE_EVENT` | `event_index` | `event_index` -> `start_tick`, `track_index`, `duration_ticks`, `pitch`, `velocity` |
+| `TIMELINE_TRACK` | (`song_id`, `track_index`) | (`song_id`, `track_index`) -> `volume`, `pan` |
+| `TIMELINE_EVENT` | (`song_id`, `event_index`) | (`song_id`, `event_index`) -> `start_tick`, `track_index`, `duration_ticks`, `pitch`, `velocity` |
 
 These are all of them: in every row the left side is a key, so there is no
 other determinant.
@@ -197,17 +209,23 @@ other determinant.
   `note_index`, a song's tracks are rows of `SONG_TRACK` ordered by
   `track_index`.
 - **Second normal form.** Where a key has two columns (`NOTE`,
-  `SOUNDING_NOTE`, `SONG_TRACK`), every other column depends on both of
-  them, not on one: a duration belongs to *this note of this track*, a mix
-  to *this track of this song*. The other tables have one-column keys,
-  which cannot be partially dependent.
+  `SOUNDING_NOTE`, `SONG_TRACK`, `TIMELINE_TRACK`, `TIMELINE_EVENT`), every
+  other column depends on both of them, not on one: a duration belongs to
+  *this note of this track*, a mix to *this track of this song*, an
+  effective mix to *this audible track of this song*, an event's start tick
+  to *this event of this song*. `song_id` is half of the key but not a
+  separate determinant: the track index and the event index are positions
+  within one song and mean nothing alone. The other tables have one-column
+  keys, which cannot be partially dependent.
 - **Third normal form.** No non-key column determines another non-key
   column. That is why the track name lives in `TRACK` and not in
   `SONG_TRACK` (`track_id` -> `name` would be transitive), why pitch and
   velocity live in `SOUNDING_NOTE` (in one table a rest's velocity would
-  be decided by the note kind, not by the key), and why the effective mix
+  be decided by the note kind, not by the key; in the code a rest still
+  has a `velocity` field, see the table below), and why the effective mix
   lives in `TIMELINE_TRACK` and not on every `TIMELINE_EVENT`
-  (`track_index` -> `volume`, `pan`).
+  ((`song_id`, `track_index`) -> `volume`, `pan`, while the key of an event
+  is (`song_id`, `event_index`)).
 - **Boyce-Codd normal form** also holds: every determinant in the table
   above is a key. A track is owned by one song track today, so `track_id`
   is also a key of `SONG_TRACK`; when data packs let songs share tracks
@@ -220,7 +238,7 @@ above. See [normal forms](theory/normal-forms.md) for the background.
 
 | Difference | Why | Plan |
 | --- | --- | --- |
-| `Note` is one struct with `pitch: Option<u8>`; a rest has `pitch: null` and the constant velocity `REST_VELOCITY`. | The physical (JSON) encoding of the `NOTE` / `SOUNDING_NOTE` split. It is the public data-file shape, and `validate` rejects out-of-range values. | Kept. A change would be a breaking JSON change and needs its own issue. |
+| `Note` is one struct with `pitch: Option<u8>`; a rest has `pitch: null`. `Note::rest` sets `velocity` to `REST_VELOCITY`, but the field is not forced: other values are kept, ignored by evaluation and still range-checked by `validate`. | The physical (JSON) encoding of the `NOTE` / `SOUNDING_NOTE` split. It is the public data-file shape. A rest's stored velocity is therefore not constrained by the key and carries no meaning; the logical model has no such column, so the code-side value does not weaken the 3NF argument. | Kept. A change would be a breaking JSON change and needs its own issue. |
 | `Track` is embedded in `SongTrack` instead of referenced by `track_id`. | The physical model embeds owned parts. | Revisit with data packs (S04). |
 
 # Field reference
@@ -236,7 +254,7 @@ One quarter note is `TICKS_PER_QUARTER_NOTE` (960) ticks. An eighth note is
 | --- | --- | --- |
 | `pitch` | `Option<u8>` | MIDI note number 0..=127. `null` / `None` is a rest. |
 | `duration_ticks` | `u32` | Length in ticks. Rests use it to advance time. |
-| `velocity` | `u8` | MIDI velocity 0..=127. Ignored for rests. |
+| `velocity` | `u8` | MIDI velocity 0..=127. Ignored for rests; `Note::rest` sets `REST_VELOCITY`, other values are kept and still range-checked by `validate`. |
 
 ## Pattern and Track
 
@@ -292,6 +310,11 @@ Both results are limited, so input that `Song::validate` would reject never
 wraps around: volume 255 on the track and the bus gives 127, not 0.
 `evaluate_song` does not validate; the limit keeps it total and pure, and
 `Song::validate` stays the way to reject bad input (AE_S03_I07).
+
+The limit covers only the mix values. `evaluate_song` copies pitch and
+velocity unchanged, so an unvalidated song can still yield events with
+values above 127. Callers that need MIDI-range values must run
+`Song::validate` first.
 
 A bus at its defaults leaves the track mix unchanged. `evaluate_song` writes
 the effective volume and pan once per audible track, into `TimelineTrack`.

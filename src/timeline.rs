@@ -48,6 +48,11 @@ pub struct Timeline {
 /// Events of all audible tracks are merged and ordered by start tick, then
 /// track index, then pitch. Every audible track gets one [`TimelineTrack`];
 /// tracks that are muted or silenced by a solo get neither a row nor events.
+///
+/// The song is not validated. The effective volume and pan are limited to
+/// their ranges, but pitch and velocity are copied unchanged, so an
+/// unvalidated song can yield values above 127. Call [`Song::validate`]
+/// first when MIDI-range values are required.
 pub fn evaluate_song(song: &Song) -> Timeline {
     let track_audibilities = song_track_audibilities(song);
     let mut timeline_tracks = Vec::new();
