@@ -55,12 +55,12 @@ fn evaluate_is_deterministic() {
     assert_eq!(evaluate(&golden_track), evaluate(&golden_track));
 }
 
+/// G4 starts after a quarter, an eighth and an eighth rest, which is one half note.
 #[test]
 fn rests_advance_time_without_emitting_events() {
     let timed_events = evaluate(&build_golden_track());
     let pitched_note_count = 5;
     assert_eq!(timed_events.len(), pitched_note_count);
-    // G4 starts after a quarter, an eighth and an eighth rest: one half note.
     let g4_event = &timed_events[2];
     assert_eq!(g4_event.pitch, MIDI_G4);
     assert_eq!(g4_event.start_tick, u64::from(HALF_NOTE));

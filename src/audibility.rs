@@ -15,18 +15,19 @@ pub enum TrackAudibility {
 
 /// Decide a track's audibility. `any_track_is_soloed` covers the whole song,
 /// including this track and including soloed tracks that are muted.
+///
+/// One `match` over (mute, solo, any track soloed) returns the state. Mute
+/// wins over solo; a soloed track that is not muted always sounds; a track
+/// that is not soloed is silenced when another track is. The truth table is
+/// in `docs/data-model.md`, section "Mute and solo".
 pub fn resolve_track_audibility(
     track_mix: &TrackMix,
     any_track_is_soloed: bool,
 ) -> TrackAudibility {
     match (track_mix.mute, track_mix.solo, any_track_is_soloed) {
-        // Mute wins over solo, so a muted track is silent whatever else is set.
         (true, _, _) => TrackAudibility::SilencedByMute,
-        // A soloed track that is not muted always sounds.
         (false, true, _) => TrackAudibility::Audible,
-        // Not soloed, but another track is: this track is silenced.
         (false, false, true) => TrackAudibility::SilencedBySolo,
-        // Nothing is soloed and the track is not muted: it sounds.
         (false, false, false) => TrackAudibility::Audible,
     }
 }
