@@ -1,8 +1,10 @@
 # AR_S03_I05: Data model with UML and ER diagrams in third normal form
 
-_Last updated: 2026-12-23T05:39:07Z_
+_Last updated: 2026-12-23T05:41:45Z_
 
 Opened: 2026-12-23
+Closed: 2026-12-23
+Reason: done - class and ER diagrams, model types and the 3NF review are in docs/data-model.md
 
 ## Problem
 
