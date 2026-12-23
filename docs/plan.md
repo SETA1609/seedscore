@@ -1,30 +1,32 @@
-# Plan: Close the Co-Authored-By trailer issue as not-doing
+# Plan: Run the checks in GitHub Actions
 
-_Last updated: 2026-12-23T04:03:46Z_
+_Last updated: 2026-12-23T03:57:42Z_
 
-Issue: DO_S02_I02
+Issue: DO_S02_I07
 
 ## Problem
 
-The squash commit "Add deterministic engine foundation (#1)" on `main`
-still carries a `Co-Authored-By:` trailer from the branch's first commit.
-AGENTS.md no longer allows that trailer for AI agents.
+Checks only run when a contributor remembers to run them locally. Pull
+requests have no CI beyond a secrets scan.
 
 ## Goal
 
-Record the maintainer's decision: leave history as it is and close the
-issue as `not-doing`.
+Every pull request shows a passing or failing check from a GitHub Actions
+workflow that runs `python3 tools/check.py`.
 
 ## Design
 
-- Rewriting it means rewriting `main` and force-pushing the default
-  branch, which affects every clone. The cost is higher than the benefit.
-- Every later commit already uses `Supported-by:`, so the rule holds going
-  forward.
-- Move the issue to `issues/closed/` with `Reason: not-doing - ...` and
-  link it from story S02.
+- `.github/workflows/ci.yml`: triggers on `pull_request` and pushes to
+  `main`; checks out the repository, installs the Rust toolchain pinned
+  by `rust-toolchain.toml`, sets up Python 3 and runs
+  `python3 tools/check.py`. No other logic (AGENTS.md section 10).
+- `tools/check_ci_workflow.py`: stdlib-only guard that reads the workflow
+  and reports violations (missing trigger, missing checkout, missing
+  `python3 tools/check.py` step, any `cargo` command in a `run:` line,
+  commented-out lines do not count). Its unit tests in `tools/tests/`
+  also check the real workflow file, so `tools/check.py` keeps CI honest.
+- `docs/tooling.md` lists the new tool and the workflow.
 
 ## Out of scope
 
-Rewriting history, force-pushing, any code change. There is nothing to
-test, so the red-test commit is replaced by the decision commit.
+Release automation, caching, a build matrix, vendoring (DO_S02_I08).
