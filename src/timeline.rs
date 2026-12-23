@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::audibility::{song_track_audibilities, TrackAudibility};
 use crate::engine::evaluate;
 use crate::mix::effective_mix;
 use crate::song::Song;
@@ -35,13 +36,17 @@ pub struct Timeline {
 /// Evaluate a song into one timeline.
 ///
 /// Events of all audible tracks are merged and ordered by start tick, then
-/// track index, then pitch.
+/// track index, then pitch. Tracks that are not [`TrackAudibility::Audible`]
+/// emit no events.
 pub fn evaluate_song(song: &Song) -> Timeline {
+    let track_audibilities = song_track_audibilities(song);
     let mut merged_events: Vec<TimelineEvent> = song
         .tracks
         .iter()
+        .zip(track_audibilities)
         .enumerate()
-        .flat_map(|(track_index, song_track)| {
+        .filter(|(_, (_, audibility))| *audibility == TrackAudibility::Audible)
+        .flat_map(|(track_index, (song_track, _))| {
             let track_effective_mix = effective_mix(&song_track.mix, &song.mix_bus);
             evaluate(&song_track.track)
                 .into_iter()

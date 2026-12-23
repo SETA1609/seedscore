@@ -19,10 +19,27 @@ pub fn resolve_track_audibility(
     track_mix: &TrackMix,
     any_track_is_soloed: bool,
 ) -> TrackAudibility {
-    unimplemented!("AE_S03_I03: resolve {track_mix:?}, any solo: {any_track_is_soloed}")
+    match (track_mix.mute, track_mix.solo, any_track_is_soloed) {
+        // Mute wins over solo, so a muted track is silent whatever else is set.
+        (true, _, _) => TrackAudibility::SilencedByMute,
+        // A soloed track that is not muted always sounds.
+        (false, true, _) => TrackAudibility::Audible,
+        // Not soloed, but another track is: this track is silenced.
+        (false, false, true) => TrackAudibility::SilencedBySolo,
+        // Nothing is soloed and the track is not muted: it sounds.
+        (false, false, false) => TrackAudibility::Audible,
+    }
 }
 
 /// Audibility of every track in a song, in track order.
+///
+/// The solo check looks at every track, including muted ones, so a muted
+/// soloed track still silences the tracks that are not soloed. Positions in
+/// the returned list match [`Song::tracks`], so track indices do not shift.
 pub fn song_track_audibilities(song: &Song) -> Vec<TrackAudibility> {
-    unimplemented!("AE_S03_I03: resolve every track of {}", song.name)
+    let any_track_is_soloed = song.tracks.iter().any(|song_track| song_track.mix.solo);
+    song.tracks
+        .iter()
+        .map(|song_track| resolve_track_audibility(&song_track.mix, any_track_is_soloed))
+        .collect()
 }
