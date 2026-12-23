@@ -1,6 +1,226 @@
 # Data model
 
-_Last updated: 2026-12-23T04:50:25Z_
+_Last updated: 2026-12-23T05:41:45Z_
+
+## Model type
+
+The project follows a different kind of model at each level. Keeping them
+apart is what lets the logical model be strict while the JSON stays simple.
+
+| Level | Kind of model | What it is here |
+| --- | --- | --- |
+| Conceptual | Entity-relationship, in plain words | A song has ordered tracks; a track plays notes in order; a mix places a track; evaluating a song yields a timeline. |
+| Logical | **Relational, third normal form** | The ER diagram below: tables, keys and functional dependencies with no redundancy. The reference for every schema and data file (S04). |
+| Physical | **Hierarchical / document** | Nested Rust structs serialized to JSON with serde. A `Song` owns its tracks, a track owns its notes, so owned parts are embedded and list order is the order column. This JSON shape is the public contract. |
+| Output | **Derived read model** | `TimedEvent` and `Timeline` are computed by pure functions from a song, are never edited and are never stored. They are ordered event lists (a time series). |
+
+Other choices that shape the model: all values are integers (time in ticks,
+volume and pan as small integers), every type is plain immutable data
+(no identity, no hidden state) and rules live in pure functions, not in the
+data.
+
+## Class diagram
+
+The Rust types as implemented. Diamonds mean "owns" (composition); dashed
+arrows mean "is computed by".
+
+```mermaid
+classDiagram
+  class Song {
+    +String name
+    +Vec~SongTrack~ tracks
+    +MixBus mix_bus
+    +validate() Result
+  }
+  class SongTrack {
+    +Track track
+    +TrackMix mix
+  }
+  class Track {
+    +String name
+    +Pattern pattern
+    +validate() Result
+  }
+  class Pattern {
+    +Vec~Note~ notes
+  }
+  class Note {
+    +Option~u8~ pitch
+    +u32 duration_ticks
+    +u8 velocity
+  }
+  class TrackMix {
+    +u8 volume
+    +i8 pan
+    +bool mute
+    +bool solo
+  }
+  class MixBus {
+    +u8 volume
+    +i8 pan
+  }
+  class EffectiveMix {
+    +u8 volume
+    +i8 pan
+  }
+  class TrackAudibility {
+    <<enumeration>>
+    Audible
+    SilencedByMute
+    SilencedBySolo
+  }
+  class TimedEvent {
+    +u64 start_tick
+    +u32 duration_ticks
+    +u8 pitch
+    +u8 velocity
+  }
+  class Timeline {
+    +Vec~TimelineEvent~ events
+  }
+  class TimelineEvent {
+    +u64 start_tick
+    +usize track_index
+    +u32 duration_ticks
+    +u8 pitch
+    +u8 velocity
+    +u8 volume
+    +i8 pan
+  }
+  Song "1" *-- "0..*" SongTrack : tracks
+  Song "1" *-- "1" MixBus : mix_bus
+  SongTrack "1" *-- "1" Track : track
+  SongTrack "1" *-- "1" TrackMix : mix
+  Track "1" *-- "1" Pattern : pattern
+  Pattern "1" *-- "0..*" Note : notes
+  Timeline "1" *-- "0..*" TimelineEvent : events
+  Track ..> TimedEvent : evaluate
+  Song ..> Timeline : evaluate_song
+  TrackMix ..> EffectiveMix : effective_mix with MixBus
+  TrackMix ..> TrackAudibility : resolve_track_audibility
+```
+
+## Logical model (ER diagram)
+
+The relational model in third normal form. It is the target shape: the
+code matches it except where the next section says otherwise. `PK` is a
+primary key, `FK` a foreign key. A `Vec` becomes a child table whose key
+ends in the position of the element (`track_index`, `note_index`).
+Songs, tracks and events have no stored id in Rust: a value's place in its
+list is its identity, so `song_id`, `track_id` and `event_index` exist only
+in this logical model.
+
+```mermaid
+erDiagram
+  SONG ||--o{ SONG_TRACK : "has, in order"
+  SONG_TRACK }o--|| TRACK : "plays"
+  TRACK ||--o{ NOTE : "contains, in order"
+  NOTE ||--o| SOUNDING_NOTE : "is a pitched note"
+  SONG_TRACK ||--o| TIMELINE_TRACK : "audible tracks only"
+  TIMELINE_TRACK ||--o{ TIMELINE_EVENT : "sounds"
+
+  SONG {
+    int song_id PK
+    string name
+    int bus_volume "0..127"
+    int bus_pan "-64..63"
+  }
+  TRACK {
+    int track_id PK
+    string name
+  }
+  NOTE {
+    int track_id PK, FK
+    int note_index PK "position in the pattern"
+    int duration_ticks
+  }
+  SOUNDING_NOTE {
+    int track_id PK, FK
+    int note_index PK, FK
+    int pitch "0..127"
+    int velocity "0..127"
+  }
+  SONG_TRACK {
+    int song_id PK, FK
+    int track_index PK "position in the song"
+    int track_id FK
+    int volume "0..127"
+    int pan "-64..63"
+    bool mute
+    bool solo
+  }
+  TIMELINE_TRACK {
+    int track_index PK
+    int volume "effective, after the bus"
+    int pan "effective, after the bus"
+  }
+  TIMELINE_EVENT {
+    int event_index PK "position in the sorted timeline"
+    int start_tick
+    int track_index FK
+    int duration_ticks
+    int pitch
+    int velocity
+  }
+```
+
+`NOTE` without a `SOUNDING_NOTE` row is a rest. `TIMELINE_TRACK` and
+`TIMELINE_EVENT` are derived: they are computed from the song, never
+stored, and one set exists per evaluation. A note's start tick is not stored
+on `NOTE`; it is the sum of the durations before it and is computed by
+`evaluate`.
+
+## Functional dependencies
+
+| Entity | Key | Functional dependencies |
+| --- | --- | --- |
+| `SONG` | `song_id` | `song_id` -> `name`, `bus_volume`, `bus_pan` |
+| `TRACK` | `track_id` | `track_id` -> `name` |
+| `NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `duration_ticks` |
+| `SOUNDING_NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `pitch`, `velocity` |
+| `SONG_TRACK` | (`song_id`, `track_index`) | (`song_id`, `track_index`) -> `track_id`, `volume`, `pan`, `mute`, `solo` |
+| `TIMELINE_TRACK` | `track_index` | `track_index` -> `volume`, `pan` |
+| `TIMELINE_EVENT` | `event_index` | `event_index` -> `start_tick`, `track_index`, `duration_ticks`, `pitch`, `velocity` |
+
+These are all of them: in every row the left side is a key, so there is no
+other determinant.
+
+## Normal forms
+
+- **First normal form.** Every attribute holds one atomic value. Lists are
+  not stored in a column: a pattern's notes are rows of `NOTE` ordered by
+  `note_index`, a song's tracks are rows of `SONG_TRACK` ordered by
+  `track_index`.
+- **Second normal form.** Where a key has two columns (`NOTE`,
+  `SOUNDING_NOTE`, `SONG_TRACK`), every other column depends on both of
+  them, not on one: a duration belongs to *this note of this track*, a mix
+  to *this track of this song*. The other tables have one-column keys,
+  which cannot be partially dependent.
+- **Third normal form.** No non-key column determines another non-key
+  column. That is why the track name lives in `TRACK` and not in
+  `SONG_TRACK` (`track_id` -> `name` would be transitive), why pitch and
+  velocity live in `SOUNDING_NOTE` (in one table a rest's velocity would
+  be decided by the note kind, not by the key), and why the effective mix
+  lives in `TIMELINE_TRACK` and not on every `TIMELINE_EVENT`
+  (`track_index` -> `volume`, `pan`).
+- **Boyce-Codd normal form** also holds: every determinant in the table
+  above is a key. A track is owned by one song track today, so `track_id`
+  is also a key of `SONG_TRACK`; when data packs let songs share tracks
+  (S04) it stops being one, and the table stays in 3NF.
+
+New entities must come with their functional dependencies in the table
+above. See [normal forms](theory/normal-forms.md) for the background.
+
+## Where the code differs from the logical model
+
+| Difference | Why | Plan |
+| --- | --- | --- |
+| `TimelineEvent` carries `volume` and `pan`, repeating a track's mix on every event. Not in 3NF. | Found in the S03 review. | Decided: normalize into `TimelineTrack` + `TimelineEvent` in AE_S03_I06, with a deliberate golden-file change. |
+| `Note` is one struct with `pitch: Option<u8>`; a rest has `pitch: null` and the constant velocity `REST_VELOCITY`. | The physical (JSON) encoding of the `NOTE` / `SOUNDING_NOTE` split. It is the public data-file shape, and `validate` rejects out-of-range values. | Kept. A change would be a breaking JSON change and needs its own issue. |
+| `Track` is embedded in `SongTrack` instead of referenced by `track_id`. | The physical model embeds owned parts. | Revisit with data packs (S04). |
+| `evaluate_song` does not call `Song::validate`. | Validation is a separate step today. | AE_S03_I07 decides the behaviour for out-of-range input. |
+
+# Field reference
 
 ## Time
 
@@ -44,7 +264,7 @@ equal in all three keys keep their pattern order.
 | `start_tick` | Start of the note, counted from the start of the song. |
 | `track_index` | Position of the note's track in `Song::tracks`. |
 | `duration_ticks`, `pitch`, `velocity` | Copied from the track's event. |
-| `volume`, `pan` | The track's own mix for now; the mix bus (AE_S03_I02) and mute/solo (AE_S03_I03) are applied by later issues. |
+| `volume`, `pan` | Effective volume and pan: the track mix combined with the mix bus. Repeated on every event of a track; AE_S03_I06 moves them to a per-track table. |
 
 ## Track mix and mix bus
 

@@ -11,6 +11,8 @@ Rules checked:
   no `Reason:`, closed issues have `Reason: done|deferred|not-doing - ...`;
 - every story is linked from docs/roadmap.md and has a known `Status:`;
 - the product documents (vision, mission, roadmap, roles) exist;
+- docs/data-model.md, when present, has a mermaid `classDiagram`, a mermaid
+  `erDiagram` and the sections `## Model type` and `## Normal forms`;
 - the retired docs/plans/ folder does not exist (one plan per branch).
 
 Usage: python3 tools/check_docs.py [REPOSITORY_ROOT]
@@ -46,6 +48,12 @@ REQUIRED_DOCUMENT_PATHS = (
     ROADMAP_DOCUMENT_PATH,
     ROLES_DOCUMENT_PATH,
 )
+DATA_MODEL_DOCUMENT_PATH = "docs/data-model.md"
+MERMAID_FENCE_OPENING = "```mermaid"
+CLASS_DIAGRAM_KEYWORD = "classDiagram"
+ER_DIAGRAM_KEYWORD = "erDiagram"
+MODEL_TYPE_HEADING = "## Model type"
+NORMAL_FORMS_HEADING = "## Normal forms"
 RETIRED_PLANS_DIRECTORY_PATH = "docs/plans"
 FOLDER_INDEX_FILE_NAME = "README.md"
 SKIPPED_DIRECTORY_NAMES = frozenset({"target", ".git", "__pycache__"})
@@ -211,6 +219,63 @@ def find_missing_required_documents(repository_root: Path) -> list[str]:
     ]
 
 
+class DataModelRequirement(enum.Enum):
+    """One thing docs/data-model.md must contain."""
+
+    CLASS_DIAGRAM = "a mermaid classDiagram block"
+    ER_DIAGRAM = "a mermaid erDiagram block"
+    MODEL_TYPE_SECTION = "a `## Model type` section"
+    NORMAL_FORMS_SECTION = "a `## Normal forms` section"
+
+
+def _first_non_blank_lines_after_mermaid_fences(stripped_lines: list[str]) -> list[str]:
+    """For each ```mermaid fence opening, the first non-blank line after it."""
+    first_lines_after_fences = []
+    for line_index, stripped_line in enumerate(stripped_lines):
+        if stripped_line != MERMAID_FENCE_OPENING:
+            continue
+        first_non_blank_line = next(
+            (candidate for candidate in stripped_lines[line_index + 1 :] if candidate), None
+        )
+        if first_non_blank_line is not None:
+            first_lines_after_fences.append(first_non_blank_line)
+    return first_lines_after_fences
+
+
+def _is_data_model_requirement_met(
+    requirement: DataModelRequirement,
+    stripped_lines: list[str],
+    first_lines_after_mermaid_fences: list[str],
+) -> bool:
+    """True when the document text satisfies one data model requirement."""
+    match requirement:
+        case DataModelRequirement.CLASS_DIAGRAM:
+            return CLASS_DIAGRAM_KEYWORD in first_lines_after_mermaid_fences
+        case DataModelRequirement.ER_DIAGRAM:
+            return ER_DIAGRAM_KEYWORD in first_lines_after_mermaid_fences
+        case DataModelRequirement.MODEL_TYPE_SECTION:
+            return MODEL_TYPE_HEADING in stripped_lines
+        case DataModelRequirement.NORMAL_FORMS_SECTION:
+            return NORMAL_FORMS_HEADING in stripped_lines
+
+
+def find_missing_data_model_requirements(data_model_text: str) -> list[DataModelRequirement]:
+    """Requirements the data model document does not meet, in enum order.
+
+    A diagram counts only when its keyword is the first non-blank line inside
+    a ```mermaid fence. A heading counts only as a whole line.
+    """
+    stripped_lines = [line.strip() for line in data_model_text.splitlines()]
+    first_lines_after_mermaid_fences = _first_non_blank_lines_after_mermaid_fences(stripped_lines)
+    return [
+        requirement
+        for requirement in DataModelRequirement
+        if not _is_data_model_requirement_met(
+            requirement, stripped_lines, first_lines_after_mermaid_fences
+        )
+    ]
+
+
 def read_known_role_codes(repository_root: Path) -> set[str]:
     """Role codes from the first column of the table in docs/roles.md."""
     roles_document = (repository_root / ROLES_DOCUMENT_PATH).read_text(encoding="utf-8")
@@ -261,6 +326,12 @@ def collect_violations(repository_root: Path) -> list[str]:
 
     for missing_document_path in find_missing_required_documents(repository_root):
         violations.append(f"{missing_document_path}: required document is missing")
+
+    data_model_path = repository_root / DATA_MODEL_DOCUMENT_PATH
+    if data_model_path.is_file():
+        data_model_text = data_model_path.read_text(encoding="utf-8")
+        for missing_requirement in find_missing_data_model_requirements(data_model_text):
+            violations.append(f"{DATA_MODEL_DOCUMENT_PATH}: missing {missing_requirement.value}")
 
     for markdown_path in collect_markdown_files(repository_root):
         problem = check_timestamp(markdown_path.read_text(encoding="utf-8"))
