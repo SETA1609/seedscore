@@ -1,8 +1,10 @@
 # TW_S03_I08: Explain behaviour in doc comments and docs, not inline comments
 
-_Last updated: 2026-12-23T06:06:19Z_
+_Last updated: 2026-12-23T06:06:50Z_
 
 Opened: 2026-12-23
+Closed: 2026-12-23
+Reason: done - rule added to AGENTS.md; inline comments moved into doc comments
 
 ## Problem
 
