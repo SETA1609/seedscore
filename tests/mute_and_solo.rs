@@ -150,3 +150,22 @@ fn silenced_tracks_emit_no_events() {
         );
     }
 }
+
+#[test]
+fn silenced_tracks_have_no_timeline_track() {
+    for (all_track_flags, expected_track_indices) in [
+        (vec![PLAIN, MUTED, PLAIN], vec![0, 2]),
+        (vec![PLAIN, MUTED, SOLOED], vec![2]),
+        (vec![MUTED_AND_SOLOED, PLAIN], vec![]),
+    ] {
+        let timeline_track_indices: Vec<usize> = evaluate_song(&build_song(&all_track_flags))
+            .tracks
+            .iter()
+            .map(|timeline_track| timeline_track.track_index)
+            .collect();
+        assert_eq!(
+            timeline_track_indices, expected_track_indices,
+            "{all_track_flags:?}"
+        );
+    }
+}

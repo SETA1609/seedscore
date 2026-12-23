@@ -1,6 +1,6 @@
 # Normal forms
 
-_Last updated: 2026-12-23T05:41:45Z_
+_Last updated: 2026-12-23T05:46:22Z_
 
 ## The idea
 
@@ -33,13 +33,13 @@ JSON files may nest and embed owned parts (see "Model type" in
 
 ## Example from this code
 
-`TimelineEvent` has `track_index`, `volume` and `pan`. Volume and pan are
+Before AE_S03_I06, `TimelineEvent` had `track_index`, `volume` and `pan`. Volume and pan are
 fixed by the track (its mix combined with the bus), so
 `track_index` -> `volume`, `pan` while `track_index` is not the key of the
 event. That is a transitive dependency: not 3NF. Every event of a track
-repeats the same two numbers. The fix is a second table,
-`TIMELINE_TRACK(track_index, volume, pan)`, and events keep only
-`track_index` (issue AE_S03_I06).
+repeats the same two numbers. The fix, now in the code, is a second table,
+`TimelineTrack { track_index, volume, pan }`, while events keep only
+`track_index`.
 
 ## Where it is in the code
 

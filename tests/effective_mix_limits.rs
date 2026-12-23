@@ -78,7 +78,7 @@ fn pans_stay_limited_at_both_extremes() {
 }
 
 #[test]
-fn timeline_events_of_an_out_of_range_song_are_not_silent() {
+fn timeline_tracks_of_an_out_of_range_song_are_not_silent() {
     let song = Song {
         name: "too loud".to_string(),
         tracks: vec![SongTrack {
@@ -94,5 +94,5 @@ fn timeline_events_of_an_out_of_range_song_are_not_silent() {
     };
     let timeline = evaluate_song(&song);
     assert_eq!(timeline.events.len(), 1);
-    assert_eq!(timeline.events[0].volume, MAX_VOLUME);
+    assert_eq!(timeline.tracks[0].volume, MAX_VOLUME);
 }

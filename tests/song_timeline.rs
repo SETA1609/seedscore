@@ -96,6 +96,19 @@ fn same_start_tick_within_a_track_is_ordered_by_pitch() {
 }
 
 #[test]
+fn every_audible_track_gets_one_timeline_track_even_without_events() {
+    let empty_track = vec![];
+    let sounding_track = vec![Note::new(MIDI_C4, QUARTER_NOTE, TEST_VELOCITY)];
+    let song = build_song(vec![empty_track, sounding_track]);
+    let track_indices: Vec<usize> = evaluate_song(&song)
+        .tracks
+        .iter()
+        .map(|timeline_track| timeline_track.track_index)
+        .collect();
+    assert_eq!(track_indices, vec![0, 1]);
+}
+
+#[test]
 fn song_without_tracks_gives_an_empty_timeline() {
     assert_eq!(evaluate_song(&build_song(vec![])), Timeline::default());
 }

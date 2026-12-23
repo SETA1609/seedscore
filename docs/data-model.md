@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T05:44:31Z_
+_Last updated: 2026-12-23T05:46:22Z_
 
 ## Model type
 
@@ -76,7 +76,13 @@ classDiagram
     +u8 velocity
   }
   class Timeline {
+    +Vec~TimelineTrack~ tracks
     +Vec~TimelineEvent~ events
+  }
+  class TimelineTrack {
+    +usize track_index
+    +u8 volume
+    +i8 pan
   }
   class TimelineEvent {
     +u64 start_tick
@@ -84,8 +90,6 @@ classDiagram
     +u32 duration_ticks
     +u8 pitch
     +u8 velocity
-    +u8 volume
-    +i8 pan
   }
   Song "1" *-- "0..*" SongTrack : tracks
   Song "1" *-- "1" MixBus : mix_bus
@@ -93,7 +97,9 @@ classDiagram
   SongTrack "1" *-- "1" TrackMix : mix
   Track "1" *-- "1" Pattern : pattern
   Pattern "1" *-- "0..*" Note : notes
+  Timeline "1" *-- "0..*" TimelineTrack : tracks
   Timeline "1" *-- "0..*" TimelineEvent : events
+  TimelineEvent "0..*" --> "1" TimelineTrack : track_index
   Track ..> TimedEvent : evaluate
   Song ..> Timeline : evaluate_song
   TrackMix ..> EffectiveMix : effective_mix with MixBus
@@ -102,8 +108,7 @@ classDiagram
 
 ## Logical model (ER diagram)
 
-The relational model in third normal form. It is the target shape: the
-code matches it except where the next section says otherwise. `PK` is a
+The relational model in third normal form. The code matches it except where the next section says otherwise. `PK` is a
 primary key, `FK` a foreign key. A `Vec` becomes a child table whose key
 ends in the position of the element (`track_index`, `note_index`).
 Songs, tracks and events have no stored id in Rust: a value's place in its
@@ -215,7 +220,6 @@ above. See [normal forms](theory/normal-forms.md) for the background.
 
 | Difference | Why | Plan |
 | --- | --- | --- |
-| `TimelineEvent` carries `volume` and `pan`, repeating a track's mix on every event. Not in 3NF. | Found in the S03 review. | Decided: normalize into `TimelineTrack` + `TimelineEvent` in AE_S03_I06, with a deliberate golden-file change. |
 | `Note` is one struct with `pitch: Option<u8>`; a rest has `pitch: null` and the constant velocity `REST_VELOCITY`. | The physical (JSON) encoding of the `NOTE` / `SOUNDING_NOTE` split. It is the public data-file shape, and `validate` rejects out-of-range values. | Kept. A change would be a breaking JSON change and needs its own issue. |
 | `Track` is embedded in `SongTrack` instead of referenced by `track_id`. | The physical model embeds owned parts. | Revisit with data packs (S04). |
 
@@ -258,12 +262,21 @@ tags each event with its track index and merges them into one list ordered
 by start tick, then track index, then pitch. The sort is stable, so events
 equal in all three keys keep their pattern order.
 
+A `Timeline` is two tables (third normal form, see the ER diagram):
+
+| `TimelineTrack` field | Meaning |
+| --- | --- |
+| `track_index` | Position of the track in `Song::tracks`. One row per audible track, in this order, even when the track has no events. |
+| `volume`, `pan` | Effective volume and pan: the track mix combined with the mix bus. |
+
 | `TimelineEvent` field | Meaning |
 | --- | --- |
 | `start_tick` | Start of the note, counted from the start of the song. |
-| `track_index` | Position of the note's track in `Song::tracks`. |
+| `track_index` | Key into the `TimelineTrack` table. |
 | `duration_ticks`, `pitch`, `velocity` | Copied from the track's event. |
-| `volume`, `pan` | Effective volume and pan: the track mix combined with the mix bus. Repeated on every event of a track; AE_S03_I06 moves them to a per-track table. |
+
+The JSON has `tracks` first, then `events`. Muted tracks and tracks silenced
+by a solo have neither a row nor events.
 
 ## Track mix and mix bus
 
@@ -281,7 +294,7 @@ wraps around: volume 255 on the track and the bus gives 127, not 0.
 `Song::validate` stays the way to reject bad input (AE_S03_I07).
 
 A bus at its defaults leaves the track mix unchanged. `evaluate_song` writes
-the effective volume and pan into every `TimelineEvent`.
+the effective volume and pan once per audible track, into `TimelineTrack`.
 
 `Song::validate()` checks tracks by index (notes, then volume, then pan),
 then the bus, and returns the first `SongValidationError`. Its `Display`
@@ -302,12 +315,12 @@ is one `match` over (mute, solo, any track soloed) that returns a
 
 Mute wins over solo, but a muted soloed track still counts as soloed, so it
 silences the tracks that are not soloed. `evaluate_song` skips tracks that
-are not `Audible`; track indices do not shift.
+are not `Audible`: they get neither a `TimelineTrack` nor events, and track indices do not shift.
 
 ## Mixed-timeline golden vector
 
-`tests/mixed_timeline_golden.rs` serializes the timeline of a fixed song
-(volume, pan, mute, solo and the mix bus together) with
+`tests/mixed_timeline_golden.rs` serializes the timeline (both tables) of a
+fixed song (volume, pan, mute, solo and the mix bus together) with
 `serde_json::to_string_pretty` and compares it byte for byte with
 `tests/golden/mixed_timeline.json`. The golden file was worked out by hand
 from the mix rules, not copied from engine output. Changing it needs the
