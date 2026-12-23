@@ -1,6 +1,6 @@
 # seedscore documentation
 
-_Last updated: 2026-12-17T13:41:52Z_
+_Last updated: 2026-12-23T05:36:06Z_
 
 - [Architecture](architecture.md): modules, data flow and the determinism contract.
 - [Data model](data-model.md): notes, patterns, tracks, ticks and validation.
@@ -10,7 +10,8 @@ _Last updated: 2026-12-17T13:41:52Z_
 - [Tooling](tooling.md): the Python tools for checks, timestamps and CI.
 - [Roles](roles.md): role codes used in issue IDs and commit subjects.
 - [Theory](theory/README.md): beginner-friendly explainers of the concepts the code uses.
-- [Plan](plan.md): the current branch's plan (one per branch, see AGENTS.md section 6).
+- `plan.md`: the current branch's plan, present only while a branch is in
+  progress (one per branch, see AGENTS.md section 6).
 
 Contribution rules are in [AGENTS.md](../AGENTS.md). Planned and finished
 work is tracked in [stories/](../stories/README.md) and

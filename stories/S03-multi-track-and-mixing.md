@@ -1,8 +1,8 @@
 # S03: Multi-track and mixing
 
-_Last updated: 2026-12-23T04:50:25Z_
+_Last updated: 2026-12-23T05:35:53Z_
 
-Status: planned
+Status: done
 
 ## Goal
 

@@ -1,18 +1,23 @@
 # Architecture
 
-_Last updated: 2026-12-17T13:41:52Z_
+_Last updated: 2026-12-23T05:35:53Z_
 
-seedscore is a Rust library crate with two modules:
+seedscore is a Rust library crate with these modules:
 
 | Module | Responsibility |
 | --- | --- |
 | `model` | The input data: `Note`, `Pattern`, `Track`, tick constants and validation. |
 | `engine` | The pure `evaluate` function that turns a `Track` into `TimedEvent`s, plus JSON export. |
+| `song` | `Song`, `SongTrack`, `TrackMix` and `MixBus`: several tracks with their mix settings. |
+| `mix` | `Song::validate` and `effective_mix`, which combines a track's mix with the mix bus. |
+| `audibility` | Which tracks sound, given every mute and solo setting. |
+| `timeline` | The pure `evaluate_song` function that turns a `Song` into one ordered `Timeline`. |
 
 ## Data flow
 
 ```
 Track (JSON or Rust) --validate()--> Track --evaluate()--> Vec<TimedEvent> --export--> JSON
+Song  (JSON or Rust) --validate()--> Song  --evaluate_song()--> Timeline
 ```
 
 ## Determinism contract
@@ -27,7 +32,7 @@ Track (JSON or Rust) --validate()--> Track --evaluate()--> Vec<TimedEvent> --exp
 ## Planned layers
 
 From the project plan; see [roadmap](roadmap.md) for when each arrives.
-Only the engine core and JSON export exist today.
+Only the engine core, mixing and single-track JSON export exist today.
 
 | Layer | Responsibility | Story |
 | --- | --- | --- |
