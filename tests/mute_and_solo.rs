@@ -92,6 +92,18 @@ fn soloed_track_sounds() {
 }
 
 #[test]
+fn soloed_flag_without_any_soloed_track_is_still_audible() {
+    // Not reachable through song_track_audibilities, but the function takes
+    // the flag as an argument, so both values are defined.
+    assert_audibility(SOLOED, false, TrackAudibility::Audible);
+}
+
+#[test]
+fn muted_and_soloed_track_is_silenced_by_mute_whatever_the_solo_flag() {
+    assert_audibility(MUTED_AND_SOLOED, false, TrackAudibility::SilencedByMute);
+}
+
+#[test]
 fn mute_wins_over_solo_on_the_same_track() {
     assert_audibility(MUTED_AND_SOLOED, true, TrackAudibility::SilencedByMute);
 }
