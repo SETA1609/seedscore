@@ -19,4 +19,4 @@ pub use model::{
     TICKS_PER_QUARTER_NOTE,
 };
 pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN};
-pub use timeline::{evaluate_song, Timeline, TimelineEvent};
+pub use timeline::{evaluate_song, Timeline, TimelineEvent, TimelineTrack};

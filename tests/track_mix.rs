@@ -214,7 +214,7 @@ fn validation_errors_name_the_place_value_and_range() {
 }
 
 #[test]
-fn timeline_events_carry_the_effective_mix() {
+fn timeline_tracks_carry_the_effective_mix() {
     let song = build_song(
         &[track_mix(100, -20), track_mix(MAX_VOLUME, 10)],
         MixBus {
@@ -222,10 +222,19 @@ fn timeline_events_carry_the_effective_mix() {
             pan: -50,
         },
     );
-    let volumes_and_pans: Vec<(u8, i8)> = evaluate_song(&song)
-        .events
+    let indices_volumes_and_pans: Vec<(usize, u8, i8)> = evaluate_song(&song)
+        .tracks
         .iter()
-        .map(|event| (event.volume, event.pan))
+        .map(|timeline_track| {
+            (
+                timeline_track.track_index,
+                timeline_track.volume,
+                timeline_track.pan,
+            )
+        })
         .collect();
-    assert_eq!(volumes_and_pans, vec![(78, MIN_PAN), (100, -40)]);
+    assert_eq!(
+        indices_volumes_and_pans,
+        vec![(0, 78, MIN_PAN), (1, 100, -40)]
+    );
 }
