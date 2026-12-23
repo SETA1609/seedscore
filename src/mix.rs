@@ -133,17 +133,23 @@ fn check_pan(pan: i8) -> Result<(), InvalidMixValue> {
 /// Volume and pan of a track after the mix bus is applied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EffectiveMix {
-    /// `track volume * bus volume / 127`, rounded down.
+    /// `track volume * bus volume / 127`, rounded down and limited to
+    /// [`MAX_VOLUME`](crate::song::MAX_VOLUME).
     pub volume: u8,
     /// `track pan + bus pan`, limited to -64..=63.
     pub pan: i8,
 }
 
 /// Combine a track's mix with the mix bus using integer arithmetic only.
+///
+/// The effective volume is limited to [`MAX_VOLUME`](crate::song::MAX_VOLUME),
+/// so out-of-range input never wraps around to a quiet value.
 pub fn effective_mix(track_mix: &TrackMix, mix_bus: &MixBus) -> EffectiveMix {
     // The product of two volumes can exceed u8, so it is computed in u16.
     let product_of_volumes = u16::from(track_mix.volume) * u16::from(mix_bus.volume);
-    let effective_volume = (product_of_volumes / u16::from(MAX_VOLUME)) as u8;
+    // The quotient is limited before the cast to u8, so it cannot wrap.
+    let limited_quotient = (product_of_volumes / u16::from(MAX_VOLUME)).min(u16::from(MAX_VOLUME));
+    let effective_volume = limited_quotient as u8;
     // The sum of two pans can exceed i8, so it is computed in i16 before clamping.
     let summed_pan = i16::from(track_mix.pan) + i16::from(mix_bus.pan);
     let effective_pan = summed_pan.clamp(i16::from(MIN_PAN), i16::from(MAX_PAN)) as i8;

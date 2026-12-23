@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T05:41:45Z_
+_Last updated: 2026-12-23T05:44:31Z_
 
 ## Model type
 
@@ -218,7 +218,6 @@ above. See [normal forms](theory/normal-forms.md) for the background.
 | `TimelineEvent` carries `volume` and `pan`, repeating a track's mix on every event. Not in 3NF. | Found in the S03 review. | Decided: normalize into `TimelineTrack` + `TimelineEvent` in AE_S03_I06, with a deliberate golden-file change. |
 | `Note` is one struct with `pitch: Option<u8>`; a rest has `pitch: null` and the constant velocity `REST_VELOCITY`. | The physical (JSON) encoding of the `NOTE` / `SOUNDING_NOTE` split. It is the public data-file shape, and `validate` rejects out-of-range values. | Kept. A change would be a breaking JSON change and needs its own issue. |
 | `Track` is embedded in `SongTrack` instead of referenced by `track_id`. | The physical model embeds owned parts. | Revisit with data packs (S04). |
-| `evaluate_song` does not call `Song::validate`. | Validation is a separate step today. | AE_S03_I07 decides the behaviour for out-of-range input. |
 
 # Field reference
 
@@ -275,6 +274,11 @@ pan is `-64..=63` (negative is left, `CENTER_PAN` is 0).
 
 - volume is `track * bus / 127`, rounded down, computed in a wider integer;
 - pan is `track + bus`, limited to `-64..=63`.
+
+Both results are limited, so input that `Song::validate` would reject never
+wraps around: volume 255 on the track and the bus gives 127, not 0.
+`evaluate_song` does not validate; the limit keeps it total and pure, and
+`Song::validate` stays the way to reject bad input (AE_S03_I07).
 
 A bus at its defaults leaves the track mix unchanged. `evaluate_song` writes
 the effective volume and pan into every `TimelineEvent`.
