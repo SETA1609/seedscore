@@ -1,8 +1,10 @@
 # DE_S04_I03: Schema validation for data files
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-24T02:57:41Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-24
+Reason: done - both loaders and CI report invalid field paths
 
 ## Problem
 
