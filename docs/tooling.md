@@ -1,13 +1,14 @@
 # Tooling
 
-_Last updated: 2026-12-23T13:24:33Z_
+_Last updated: 2026-12-24T02:57:41Z_
 
 CI and DevOps tooling is Python 3, standard library only, in `tools/`
 (AGENTS.md section 10). Rust tests cover only the library.
 
 | Tool | What it does |
 | --- | --- |
-| `python3 tools/check.py` | Runs every required check: rustfmt, clippy, `cargo test`, the docs check and the tool tests. Use it before each commit; CI runs it too. |
+| `python3 tools/validate_song.py FILE.json ...` | Validate complete JSON songs using the local song schema. Reports file and field errors. The standard checks run it on `examples/song.json`. |
+| `python3 tools/check.py` | Runs every required check: song schema, rustfmt, clippy, `cargo test`, the docs check and the tool tests. Use it before each commit; CI runs it too. |
 | `python3 tools/check_docs.py` | Checks documentation conventions: UTC timestamps, issue IDs and roles, stories and roadmap, folder-is-status, one plan per branch, and that `docs/data-model.md` exists and keeps its class diagram, ER diagram, `Model type` and `Normal forms` sections. |
 | `python3 tools/check_ci_workflow.py [ROOT]` | Checks that `.github/workflows/ci.yml` triggers on pull requests, checks out the repository and only calls `python3 tools/check.py` (no `cargo` run lines). Its unit tests also run the check on the real workflow. |
 | `python3 tools/check_vendor.py [ROOT]` | Checks that `vendor/` matches `Cargo.lock`: every locked registry package is vendored with the same checksum, and nothing else is. Not part of `tools/check.py` yet: it fails until `vendor/` exists. |
