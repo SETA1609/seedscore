@@ -1,12 +1,12 @@
 # Roadmap
 
-_Last updated: 2026-12-24T11:00:00Z_
+_Last updated: 2026-12-24T11:15:00Z_
 
 ## Project goal
 
 Build a **deterministic, headless-first music sequencing, mixing and
 generation engine in Rust**. Humans and AI agents create tracks, mix them
-into songs and render the results through a REPL, a Ratatui terminal UI,
+into songs and render the results through a REPL, an optional Ratatui terminal UI,
 pure data files or an MCP agent. A future visual DAW is a separate project that uses this engine
 as a library. Why and how: [vision](vision.md), [mission](mission.md).
 
@@ -38,7 +38,7 @@ Each story lists its issues; each issue is a file in `issues/open/` or
 | 4 | [S04 Data loader](../stories/S04-data-loader.md) | done | Songs from JSON/YAML with schemas and data packs |
 | 5 | [S05 Exporters](../stories/S05-exporters.md) | next | MIDI, JSON timeline, text score, game timeline |
 | 6 | [S06 Seeds and generation](../stories/S06-seeds-and-generation.md) | planned | Seeded RNG and generative helpers |
-| 7 | [S07 Interfaces](../stories/S07-interfaces.md) | planned | Scripting, REPL, Ratatui TUI and MCP tools |
+| 7 | [S07 Interfaces](../stories/S07-interfaces.md) | planned | Scripting, REPL, optional Ratatui TUI and MCP tools |
 | 8 | [S08 Stable library API](../stories/S08-stable-library-api.md) | planned | A versioned API for external consumers |
 | 9 | [S09 Audio rendering](../stories/S09-audio-rendering.md) | planned | Offline WAV and MP3, outside guideline tests |
 
