@@ -1,8 +1,10 @@
 # DE_S04_I02: Load songs from YAML files
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-24T02:52:20Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-24
+Reason: done - both formats produce the same validated song and golden timeline
 
 ## Problem
 

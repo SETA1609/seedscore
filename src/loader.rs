@@ -25,20 +25,39 @@ pub struct LoadError {
     /// Description of the failure.
     pub message: String,
 }
+impl LoadError {
+    /// True when the display should add the stored coordinates because the
+    /// description does not already include them, as parser messages do.
+    fn needs_source_position_suffix(&self) -> bool {
+        let message_includes_position = match (self.line, self.column) {
+            (Some(line), Some(column)) => self
+                .message
+                .contains(&format!("at line {line} column {column}")),
+            (Some(line), None) => self.message.contains(&format!("at line {line}")),
+            (None, Some(column)) => self.message.contains(&format!("at column {column}")),
+            (None, None) => true,
+        };
+        !message_includes_position
+    }
+}
+
 impl std::fmt::Display for LoadError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if !self.path.is_empty() {
             write!(formatter, "{}: ", self.path)?;
         }
         write!(formatter, "{}", self.message)?;
-        match (self.line, self.column) {
-            (Some(line), Some(column)) => {
-                write!(formatter, " at line {line}, column {column}")
+        if self.needs_source_position_suffix() {
+            match (self.line, self.column) {
+                (Some(line), Some(column)) => {
+                    write!(formatter, " at line {line}, column {column}")?;
+                }
+                (Some(line), None) => write!(formatter, " at line {line}")?,
+                (None, Some(column)) => write!(formatter, " at column {column}")?,
+                (None, None) => {}
             }
-            (Some(line), None) => write!(formatter, " at line {line}"),
-            (None, Some(column)) => write!(formatter, " at column {column}"),
-            (None, None) => Ok(()),
         }
+        Ok(())
     }
 }
 impl std::error::Error for LoadError {}
@@ -113,21 +132,23 @@ fn format_note_field_path(track_index: usize, note_index: usize, field: MidiFiel
     )
 }
 
-/// Build the path to the failing field of a track mix.
-fn format_track_mix_field_path(track_index: usize, invalid_value: &InvalidMixValue) -> String {
-    let field_name = match invalid_value {
+/// Name of the mix field that a validation failure identifies.
+fn mix_field_name(invalid_value: &InvalidMixValue) -> &'static str {
+    match invalid_value {
         InvalidMixValue::Volume(_) => VOLUME_FIELD_NAME,
         InvalidMixValue::Pan(_) => PAN_FIELD_NAME,
-    };
+    }
+}
+
+/// Build the path to the failing field of a track mix.
+fn format_track_mix_field_path(track_index: usize, invalid_value: &InvalidMixValue) -> String {
+    let field_name = mix_field_name(invalid_value);
     format!("{TRACKS_FIELD_NAME}[{track_index}].{TRACK_MIX_FIELD_NAME}.{field_name}")
 }
 
 /// Build the path to the failing field of the mix bus.
 fn format_mix_bus_field_path(invalid_value: &InvalidMixValue) -> String {
-    let field_name = match invalid_value {
-        InvalidMixValue::Volume(_) => VOLUME_FIELD_NAME,
-        InvalidMixValue::Pan(_) => PAN_FIELD_NAME,
-    };
+    let field_name = mix_field_name(invalid_value);
     format!("{MIX_BUS_FIELD_NAME}.{field_name}")
 }
 
@@ -141,4 +162,26 @@ fn describe_invalid_mix_value(invalid_value: &InvalidMixValue) -> String {
             format!("pan {pan} is outside {MIN_PAN}..={MAX_PAN}")
         }
     }
+}
+
+/// Convert a YAML deserialization failure into a path and source position.
+fn yaml_error_to_load_error(error: serde_path_to_error::Error<serde_yaml_ng::Error>) -> LoadError {
+    let (line, column) = match error.inner().location() {
+        Some(location) => (Some(location.line()), Some(location.column())),
+        None => (None, None),
+    };
+    LoadError {
+        path: error.path().to_string(),
+        line,
+        column,
+        message: error.inner().to_string(),
+    }
+}
+
+/// Decode exactly one YAML song, with the same validation as JSON.
+pub fn load_song_from_yaml(source: &str) -> Result<Song, LoadError> {
+    let yaml_deserializer = serde_yaml_ng::Deserializer::from_str(source);
+    let song: Song =
+        serde_path_to_error::deserialize(yaml_deserializer).map_err(yaml_error_to_load_error)?;
+    validate_loaded_song(song)
 }

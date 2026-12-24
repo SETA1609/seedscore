@@ -1,0 +1,65 @@
+name: golden song
+tracks:
+- track:
+    name: lead
+    pattern:
+      notes:
+      - pitch: 60
+        duration_ticks: 960
+        velocity: 100
+      - pitch: 64
+        duration_ticks: 480
+        velocity: 90
+      - pitch: null
+        duration_ticks: 480
+        velocity: 0
+      - pitch: 67
+        duration_ticks: 1920
+        velocity: 110
+  mix:
+    volume: 100
+    pan: -20
+    mute: false
+    solo: true
+- track:
+    name: bass
+    pattern:
+      notes:
+      - pitch: 36
+        duration_ticks: 1920
+        velocity: 120
+      - pitch: 43
+        duration_ticks: 1920
+        velocity: 115
+  mix:
+    volume: 127
+    pan: 10
+    mute: false
+    solo: true
+- track:
+    name: pad silenced by solo
+    pattern:
+      notes:
+      - pitch: 64
+        duration_ticks: 3840
+        velocity: 70
+  mix:
+    volume: 127
+    pan: 0
+    mute: false
+    solo: false
+- track:
+    name: drums muted and soloed
+    pattern:
+      notes:
+      - pitch: 36
+        duration_ticks: 960
+        velocity: 127
+  mix:
+    volume: 127
+    pan: 0
+    mute: true
+    solo: true
+mix_bus:
+  volume: 100
+  pan: -50

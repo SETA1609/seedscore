@@ -1,6 +1,6 @@
 # Song files
 
-_Last updated: 2026-12-24T02:49:24Z_
+_Last updated: 2026-12-24T02:52:20Z_
 
 The caller reads one document and passes its text to
 `load_song_from_json`. On success, pass the returned `Song` to
@@ -22,3 +22,11 @@ The bus and each mix have integer `volume` (0 through 127) and `pan`
 Syntax and type errors carry source coordinates when available.
 After decoding, `Song::validate` checks even silent tracks. These errors
 identify the field by path because the decoded song has no source spans.
+
+## YAML
+
+Pass one document to `load_song_from_yaml`. The [YAML example](../examples/song.yaml)
+uses block lists. Flow mappings such as `{volume: 100, pan: -50}` work
+too. Use unquoted integers and booleans for mix settings and explicit
+`null` for a rest. Both formats produce the same validated Rust value.
+The loader rejects a second document in the same string.
