@@ -1,19 +1,19 @@
-# DE_S04_I02 – YAML song loading
+# DE_S04_I03 – strict song schemas
 
-_Last updated: 2026-12-24T02:49:40Z_
+_Last updated: 2026-12-24T02:52:30Z_
 
 ## Problem and goal
 
-DE_S04_I02 needs a hand-editable twin of the JSON example with
-identical evaluation and validation.
+DE_S04_I03 needs a machine-readable contract and precise diagnostics
+for unknown, missing and out-of-range fields.
 
 ## Design
 
-Decode a single YAML document with serde_yaml_ng and the same path
-tracking adapter. Return Result<Song, LoadError> from
-load_song_from_yaml(&str). Reuse the JSON loader's validation step.
-Check block and flow syntax, invalid values and extra documents.
+Publish the resolved Song shape as a Draft 2020-12 JSON Schema.
+Require explicit null for a rest. Check both loaders against invalid
+fixtures and indexed paths. Add a standard-library Python validator
+for the keywords used in this schema to the normal CI check sequence.
 
 ## Out of scope
 
-File I/O, overlays and changes to the Song model.
+General-purpose schema evaluation, external references and pack syntax.
