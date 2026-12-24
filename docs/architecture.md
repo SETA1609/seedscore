@@ -1,12 +1,13 @@
 # Architecture
 
-_Last updated: 2026-12-24T02:49:24Z_
+_Last updated: 2026-12-24T03:04:22Z_
 
 seedscore is a Rust library crate with these modules:
 
 | Module | Responsibility |
 | --- | --- |
 | `loader` | Decode song files and validate them before evaluation. |
+| `packs` | Resolve versioned references in caller-supplied documents before song validation. |
 | `model` | The input data: `Note`, `Pattern`, `Track`, tick constants and validation. |
 | `engine` | The pure `evaluate` function that turns a `Track` into `TimedEvent`s, plus JSON export. |
 | `song` | `Song`, `SongTrack`, `TrackMix` and `MixBus`: several tracks with their mix settings. |
@@ -18,7 +19,7 @@ seedscore is a Rust library crate with these modules:
 
 ```
 Track (JSON or Rust) --validate()--> Track --evaluate()--> Vec<TimedEvent> --export--> JSON
-Song  (JSON or Rust) --validate()--> Song  --evaluate_song()--> Timeline
+Song  (JSON, YAML or Rust) --validate()--> Song  --evaluate_song()--> Timeline
 ```
 
 ## Determinism contract

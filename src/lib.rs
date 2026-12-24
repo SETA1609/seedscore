@@ -3,6 +3,10 @@
 //! Describe a [`Track`] as data, call [`evaluate`], and get the same
 //! [`TimedEvent`] list every time. See `docs/` for design notes and
 //! `AGENTS.md` for contribution rules.
+//!
+//! Load a complete song with [`load_song_from_json`] or [`load_song_from_yaml`].
+//! For versioned references, use [`load_song_from_json_with_packs`] or
+//! [`load_song_from_yaml_with_packs`]. Pass the returned [`Song`] to [`evaluate_song`].
 
 pub mod audibility;
 pub mod engine;
