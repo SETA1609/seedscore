@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Seedscore song",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "tracks",
+    "mix_bus"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/songTrack"
+      }
+    },
+    "mix_bus": {
+      "$ref": "#/$defs/mixBus"
+    }
+  },
+  "$defs": {
+    "songTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track",
+        "mix"
+      ],
+      "properties": {
+        "track": {
+          "$ref": "#/$defs/track"
+        },
+        "mix": {
+          "$ref": "#/$defs/trackMix"
+        }
+      }
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "pattern"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "pattern": {
+          "$ref": "#/$defs/pattern"
+        }
+      }
+    },
+    "pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pitch",
+        "duration_ticks",
+        "velocity"
+      ],
+      "properties": {
+        "pitch": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 127
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "velocity": {
+          "$ref": "#/$defs/midi"
+        }
+      }
+    },
+    "midi": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 127
+    },
+    "mixBus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume",
+        "pan"
+      ],
+      "properties": {
+        "volume": {
+          "$ref": "#/$defs/midi"
+        },
+        "pan": {
+          "type": "integer",
+          "minimum": -64,
+          "maximum": 63
+        }
+      }
+    },
+    "trackMix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume",
+        "pan",
+        "mute",
+        "solo"
+      ],
+      "properties": {
+        "volume": {
+          "$ref": "#/$defs/midi"
+        },
+        "pan": {
+          "type": "integer",
+          "minimum": -64,
+          "maximum": 63
+        },
+        "mute": {
+          "type": "boolean"
+        },
+        "solo": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

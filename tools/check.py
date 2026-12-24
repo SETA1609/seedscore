@@ -35,6 +35,7 @@ class CheckCommand:
 
 
 CHECK_COMMANDS = (
+    CheckCommand("song schema", (sys.executable, str(TOOLS_DIRECTORY / "validate_song.py"), "examples/song.json")),
     CheckCommand("rustfmt", ("cargo", "fmt", "--check")),
     CheckCommand("clippy", ("cargo", "clippy", "--all-targets", "--", "-D", "warnings")),
     CheckCommand("cargo test", ("cargo", "test")),
