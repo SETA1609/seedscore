@@ -20,3 +20,6 @@ pub use model::{
 };
 pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUME, MIN_PAN};
 pub use timeline::{evaluate_song, Timeline, TimelineEvent, TimelineTrack};
+
+pub mod loader;
+pub use loader::{load_song_from_json, LoadError};

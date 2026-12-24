@@ -1,8 +1,10 @@
 # DE_S04_I01: Load songs from JSON files
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-24T02:49:24Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-24
+Reason: done - the JSON example matches the mixed timeline
 
 ## Problem
 

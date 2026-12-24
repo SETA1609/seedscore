@@ -1,0 +1,24 @@
+# Song files
+
+_Last updated: 2026-12-24T02:49:24Z_
+
+The caller reads one document and passes its text to
+`load_song_from_json`. On success, pass the returned `Song` to
+`evaluate_song`. The [example](../examples/song.json) is the existing
+mixed timeline fixture, including muted and soloed tracks and a rest.
+
+A song has a string `name`, ordered `tracks` and a `mix_bus`.
+Each entry pairs a `track` (string `name`, `pattern` containing an
+ordered `notes` array) with a `mix`. Each note has an integer
+`duration_ticks` from 0 through 4294967295, a `velocity` from 0 through
+127 and a MIDI `pitch` from 0 through 127 or null for a rest.
+The bus and each mix have integer `volume` (0 through 127) and `pan`
+(−64 through 63). Each track mix also requires boolean `mute` and `solo`.
+
+## Reading errors
+
+`LoadError` gives a message and a path such as
+`tracks[0].track.pattern.notes[2].velocity`. Indices start at zero.
+Syntax and type errors carry source coordinates when available.
+After decoding, `Song::validate` checks even silent tracks. These errors
+identify the field by path because the decoded song has no source spans.
