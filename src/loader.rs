@@ -142,3 +142,8 @@ fn describe_invalid_mix_value(invalid_value: &InvalidMixValue) -> String {
         }
     }
 }
+
+/// Decode exactly one YAML song, with the same validation as JSON.
+pub fn load_song_from_yaml(_source: &str) -> Result<Song, LoadError> {
+    todo!()
+}

@@ -22,4 +22,4 @@ pub use song::{MixBus, Song, SongTrack, TrackMix, CENTER_PAN, MAX_PAN, MAX_VOLUM
 pub use timeline::{evaluate_song, Timeline, TimelineEvent, TimelineTrack};
 
 pub mod loader;
-pub use loader::{load_song_from_json, LoadError};
+pub use loader::{load_song_from_json, load_song_from_yaml, LoadError};
