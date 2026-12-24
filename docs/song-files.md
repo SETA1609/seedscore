@@ -1,6 +1,6 @@
 # Song files
 
-_Last updated: 2026-12-24T02:52:20Z_
+_Last updated: 2026-12-24T02:57:41Z_
 
 The caller reads one document and passes its text to
 `load_song_from_json`. On success, pass the returned `Song` to
@@ -30,3 +30,14 @@ uses block lists. Flow mappings such as `{volume: 100, pan: -50}` work
 too. Use unquoted integers and booleans for mix settings and explicit
 `null` for a rest. Both formats produce the same validated Rust value.
 The loader rejects a second document in the same string.
+
+## Validation
+
+The [JSON Schema](../schemas/song.schema.json) describes a complete song.
+Every property is required. Write a rest with an explicit null pitch.
+Unknown fields are errors, even in nested objects. Use integer literals
+for tick counts and MIDI values. A sequence cannot replace a named object.
+
+For example, the [invalid bus](../tests/invalid/unknown.json) reports
+`mix_bus.gain` as an unknown field. The other invalid fixtures cover
+a missing pan and a volume above 127. Both loaders report these paths.

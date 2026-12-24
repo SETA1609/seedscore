@@ -1,8 +1,10 @@
 # DE_S04_I04: Data packs
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-24T03:04:22Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-24
+Reason: done - JSON and YAML packs resolve to the mixed timeline with exact version checks
 
 ## Problem
 

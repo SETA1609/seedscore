@@ -4,11 +4,12 @@
 Usage: python3 tools/check.py
 
 Runs, in order, and stops at nothing so you see every failure:
-  1. cargo fmt --check
-  2. cargo clippy --all-targets -- -D warnings
-  3. cargo test                      (library tests)
-  4. tools/check_docs.py             (documentation conventions)
-  5. Python unit tests in tools/tests
+  1. validate_song.py                (JSON example against the song schema)
+  2. cargo fmt --check
+  3. cargo clippy --all-targets -- -D warnings
+  4. cargo test                      (library tests)
+  5. tools/check_docs.py             (documentation conventions)
+  6. Python unit tests in tools/tests
 
 Exits 0 only when all checks pass. Standard library only.
 """
@@ -35,6 +36,7 @@ class CheckCommand:
 
 
 CHECK_COMMANDS = (
+    CheckCommand("song schema", (sys.executable, str(TOOLS_DIRECTORY / "validate_song.py"), "examples/song.json")),
     CheckCommand("rustfmt", ("cargo", "fmt", "--check")),
     CheckCommand("clippy", ("cargo", "clippy", "--all-targets", "--", "-D", "warnings")),
     CheckCommand("cargo test", ("cargo", "test")),

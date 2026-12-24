@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-23T13:24:33Z_
+_Last updated: 2026-12-24T03:04:22Z_
 
 ## Model type
 
@@ -348,3 +348,12 @@ fixed song (volume, pan, mute, solo and the mix bus together) with
 `tests/golden/mixed_timeline.json`. The golden file was worked out by hand
 from the mix rules, not copied from engine output. Changing it needs the
 reason in the pull request (AGENTS.md section 4).
+
+## Song files and packs
+
+The [song schema](../schemas/song.schema.json) describes the nested
+input after [pack references](data-packs.md) have been resolved.
+A pack is identified by its name and version. A member is identified
+by its pack, section and name. These identifiers belong to the source
+document. The resulting `Song` owns its content and carries no external
+references into evaluation.
