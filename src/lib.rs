@@ -23,3 +23,9 @@ pub use timeline::{evaluate_song, Timeline, TimelineEvent, TimelineTrack};
 
 pub mod loader;
 pub use loader::{load_song_from_json, load_song_from_yaml, LoadError};
+
+pub mod packs;
+pub use packs::{
+    load_pack_from_json, load_pack_from_yaml, load_song_from_json_with_packs,
+    load_song_from_yaml_with_packs, DataPack,
+};
