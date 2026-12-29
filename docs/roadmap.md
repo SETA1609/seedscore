@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-24T11:15:00Z_
+_Last updated: 2026-12-29T05:51:37Z_
 
 ## Project goal
 
@@ -36,7 +36,7 @@ Each story lists its issues; each issue is a file in `issues/open/` or
 | 2 | [S02 Contributor workflow](../stories/S02-contributor-workflow.md) | in progress | Rules, docs, Python tooling, CI, vendored crates |
 | 3 | [S03 Multi-track and mixing](../stories/S03-multi-track-and-mixing.md) | done | Songs with volume, pan, mute and solo |
 | 4 | [S04 Data loader](../stories/S04-data-loader.md) | done | Songs from JSON/YAML with schemas and data packs |
-| 5 | [S05 Exporters](../stories/S05-exporters.md) | next | MIDI, JSON timeline, text score, game timeline |
+| 5 | [S05 Exporters](../stories/S05-exporters.md) | in progress | MIDI, JSON timeline, text score, game timeline |
 | 6 | [S06 Seeds and generation](../stories/S06-seeds-and-generation.md) | planned | Seeded RNG and generative helpers |
 | 7 | [S07 Interfaces](../stories/S07-interfaces.md) | planned | Scripting, REPL, optional Ratatui TUI and MCP tools |
 | 8 | [S08 Stable library API](../stories/S08-stable-library-api.md) | planned | A versioned API for external consumers |

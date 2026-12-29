@@ -1,6 +1,6 @@
 # MIDI basics
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-29T05:51:37Z_
 
 MIDI is the standard way instruments and software describe notes as numbers.
 We borrow two of its values.
@@ -26,3 +26,17 @@ produces no event.
 
 `MIDI_MAX_VALUE` and `Track::validate` in `src/model.rs` reject values
 above 127.
+
+## Standard MIDI Files
+
+A chunk starts with a four-byte tag and the number of bytes that follow
+as a big-endian integer. The `MThd` header tells a reader how to interpret
+the `MTrk` chunks. In format 1 those tracks run concurrently.
+
+Each message starts with a delta, the ticks since the previous message
+on that track. A variable-length quantity packs seven bits into each
+byte, highest group first. A set high bit means another byte follows.
+For example, 960 is 7 × 128 + 64, so one quarter note takes two bytes,
+`87 40` in hexadecimal. This keeps small delays compact. In `src/midi.rs`
+rests add to the next delta and every track ends with the meta event
+`FF 2F 00`.
