@@ -69,6 +69,15 @@ pub struct SongTrack {
     pub mix: TrackMix,
 }
 
+/// A named synchronization point measured from the beginning of a song.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cue {
+    /// Label passed to the game, including any repeated names.
+    pub name: String,
+    /// Absolute position in engine ticks.
+    pub tick: u64,
+}
+
 /// An ordered list of tracks mixed together.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Song {
@@ -78,4 +87,7 @@ pub struct Song {
     pub tracks: Vec<SongTrack>,
     /// Mix settings for the whole song.
     pub mix_bus: MixBus,
+    /// Optional song markers in source order. Empty lists are omitted on write.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cues: Vec<Cue>,
 }

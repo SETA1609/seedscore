@@ -56,6 +56,7 @@ fn build_song(all_track_flags: &[TrackFlags]) -> Song {
         })
         .collect();
     Song {
+        cues: Vec::new(),
         name: "mute and solo test".to_string(),
         tracks,
         mix_bus: MixBus::default(),

@@ -1,8 +1,17 @@
 # seedscore
 
-_Last updated: 2026-12-29T05:53:25Z_
+_Last updated: 2026-12-29T05:55:18Z_
 
-seedscore is a deterministic music engine for humans and agents alike: you describe a track as plain data (notes with MIDI pitch, velocity and a duration in integer ticks at 960 ticks per quarter note, with rests as notes without a pitch), and the pure `evaluate` function turns it into a list of timed events that is identical on every run, with no I/O, floating-point time or randomness involved. Tracks and events serialize to JSON with serde, and a checked-in golden file guards the output byte-for-byte. Run `python3 tools/check.py` to run every check, see `docs/` for design notes, `docs/roadmap.md`, `stories/` and `issues/` for planned work and `AGENTS.md` for contribution rules; see `docs/vision.md`, `docs/mission.md` and `docs/roadmap.md` for where the project is going: seeded generation, a REPL and MCP tools, a stable library API and, later, WAV/MP3 rendering.
+seedscore is a deterministic Rust music engine for humans and agents.
+Describe a track with MIDI pitches, velocities, rests and durations in
+integer ticks. At 960 ticks per quarter note, `evaluate` produces the
+same events on every run. Mix tracks with `evaluate_song` and export
+the result without audio hardware.
+
+Run `python3 tools/check.py` for the full suite, including byte-for-byte
+comparisons with the golden files. See the [design notes](docs/README.md),
+[roadmap](docs/roadmap.md), [stories](stories/README.md), [issues](issues/README.md)
+and [contributor rules](AGENTS.md).
 
 ## Song files
 
@@ -29,3 +38,9 @@ See [export formats](docs/exporters.md) for examples and limits.
 For a mixed timeline, call `let timeline = seedscore::evaluate_song(&song);`.
 Use `seedscore::timeline_to_json_string(&timeline)` for a versioned event
 stream or `seedscore::timeline_to_text_score(&timeline)` for a line per note.
+
+For games, add [named cues](examples/cues.json) to a song and call
+`seedscore::game_timeline_to_json_string(&song, std::num::NonZeroU32::new(120))?`
+for ticks and milliseconds at 120 BPM. Use `None` for ticks alone.
+Song files can omit cues. Existing Rust `Song` literals need a
+`cues: Vec::new()` field if there are no markers.
