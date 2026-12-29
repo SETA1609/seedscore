@@ -1,22 +1,23 @@
-# DE_S04_I04 – versioned data packs
+# DE_S05_I03 — game timeline export
 
-_Last updated: 2026-12-24T02:57:48Z_
+_Last updated: 2026-12-29T05:53:42Z_
 
 ## Problem and goal
 
-DE_S04_I04 needs reusable, versioned material. Both formats must
-reproduce the same golden timeline and identify a missing pack.
+Games need named markers synchronized with evaluated notes. Include ticks for all consumers and optional millisecond coordinates for a fixed tempo.
 
-## Design
+## Design and verification
 
-Accept packs explicitly from the caller. Resolve a reference by its
-pack name, positive version, section and member name. A scale index or
-drum key selects one pitch. Instruments provide tracks, presets provide
-mixes and templates provide songs. Resolve nested references with bounded
-expansion and validate the resulting song using the existing loader.
-Test both formats, exact lookup, order independence, missing data,
-cycles, bad selectors and invalid resolved values.
+Add Cue with a name and a u64 tick to the song model and schema.
+Default missing cues to an empty list and omit empty lists on write.
+Preserve existing file and evaluation goldens. Update Rust fixtures for
+the new field. Validate songs before export and reuse the mixed timeline.
+
+Sort markers stably by tick. Accept an optional nonzero integer tempo,
+compute absolute times in u128 and subtract rounded endpoints for durations.
+Check a golden game document, schema errors, duplicate markers, missing
+tempo, boundary rounding and large ticks.
 
 ## Out of scope
 
-File discovery, automatic upgrades, synthesis and changes to evaluation.
+Tempo maps, playback, game-specific callbacks and new dependencies.

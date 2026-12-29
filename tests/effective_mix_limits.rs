@@ -80,6 +80,7 @@ fn pans_stay_limited_at_both_extremes() {
 #[test]
 fn timeline_tracks_of_an_out_of_range_song_are_not_silent() {
     let song = Song {
+        cues: Vec::new(),
         name: "too loud".to_string(),
         tracks: vec![SongTrack {
             track: Track {

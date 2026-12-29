@@ -1,6 +1,6 @@
 # Architecture
 
-_Last updated: 2026-12-24T03:04:22Z_
+_Last updated: 2026-12-29T05:55:18Z_
 
 seedscore is a Rust library crate with these modules:
 
@@ -10,16 +10,21 @@ seedscore is a Rust library crate with these modules:
 | `packs` | Resolve versioned references in caller-supplied documents before song validation. |
 | `model` | The input data: `Note`, `Pattern`, `Track`, tick constants and validation. |
 | `engine` | The pure `evaluate` function that turns a `Track` into `TimedEvent`s, plus JSON export. |
-| `song` | `Song`, `SongTrack`, `TrackMix` and `MixBus`: several tracks with their mix settings. |
+| `song` | `Song`, `Cue`, `SongTrack`, `TrackMix` and `MixBus`: several tracks with their mix settings. |
 | `mix` | `Song::validate` and `effective_mix`, which combines a track's mix with the mix bus. |
 | `audibility` | Which tracks sound, given every mute and solo setting. |
 | `timeline` | The pure `evaluate_song` function that turns a `Song` into one ordered `Timeline`. |
+| `midi` | Encode a validated song as a type 1 Standard MIDI File. |
+| `exports` | Format a mixed timeline as versioned JSON or a text score. |
+| `game` | Export a validated song with ordered cues and optional millisecond timing. |
 
 ## Data flow
 
 ```
 Track (JSON or Rust) --validate()--> Track --evaluate()--> Vec<TimedEvent> --export--> JSON
-Song  (JSON, YAML or Rust) --validate()--> Song  --evaluate_song()--> Timeline
+Song  (JSON, YAML or Rust) --validate()--> Song  --evaluate_song()--> Timeline --> JSON or text score
+Song --export_midi()--> Standard MIDI File bytes
+Song + optional tempo --game_timeline_to_json_string()--> Game JSON
 ```
 
 ## Determinism contract
@@ -31,9 +36,9 @@ Song  (JSON, YAML or Rust) --validate()--> Song  --evaluate_song()--> Timeline
 - `tests/golden/` holds expected output. The golden test compares bytes, so
   any change in ordering, timing, pitch, duration or velocity fails it.
 
-## Planned layers
+## Project layers
 
-From the project plan; see [roadmap](roadmap.md) for when each arrives.
+The [roadmap](roadmap.md) tracks progress on each layer.
 The loader accepts the song documents described in [song files](song-files.md).
 
 | Layer | Responsibility | Story |

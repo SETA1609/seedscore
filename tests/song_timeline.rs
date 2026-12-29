@@ -35,6 +35,7 @@ fn build_song(patterns: Vec<Vec<Note>>) -> Song {
         })
         .collect();
     Song {
+        cues: Vec::new(),
         name: "test song".to_string(),
         tracks,
         mix_bus: MixBus::default(),

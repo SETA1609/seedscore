@@ -36,6 +36,7 @@ fn build_song(track_mixes: &[TrackMix], mix_bus: MixBus) -> Song {
         })
         .collect();
     Song {
+        cues: Vec::new(),
         name: "mix test".to_string(),
         tracks,
         mix_bus,

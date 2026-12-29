@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "ticks_per_quarter_note": 960,
+  "tempo_bpm": 120,
+  "tracks": [
+    {
+      "track_index": 0,
+      "volume": 80,
+      "pan": 0
+    }
+  ],
+  "events": [
+    {
+      "start_tick": 0,
+      "track_index": 0,
+      "duration_ticks": 960,
+      "pitch": 60,
+      "velocity": 100,
+      "start_ms": 0,
+      "duration_ms": 500
+    },
+    {
+      "start_tick": 1440,
+      "track_index": 0,
+      "duration_ticks": 480,
+      "pitch": 62,
+      "velocity": 90,
+      "start_ms": 750,
+      "duration_ms": 250
+    }
+  ],
+  "cues": [
+    {
+      "name": "Ready",
+      "tick": 0,
+      "time_ms": 0
+    },
+    {
+      "name": "Gate opens",
+      "tick": 1440,
+      "time_ms": 750
+    },
+    {
+      "name": "Camera",
+      "tick": 1440,
+      "time_ms": 750
+    }
+  ]
+}

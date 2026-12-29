@@ -1,0 +1,24 @@
+{
+  "name": "Gate",
+  "tracks": [
+    {
+      "track": {
+        "name": "Bell",
+        "pattern": {
+          "notes": [
+            {"pitch": 60, "duration_ticks": 960, "velocity": 100},
+            {"pitch": null, "duration_ticks": 480, "velocity": 0},
+            {"pitch": 62, "duration_ticks": 480, "velocity": 90}
+          ]
+        }
+      },
+      "mix": {"volume": 127, "pan": 10, "mute": false, "solo": false}
+    }
+  ],
+  "mix_bus": {"volume": 80, "pan": -10},
+  "cues": [
+    {"name": "Gate opens", "tick": 1440},
+    {"name": "Ready", "tick": 0},
+    {"name": "Camera", "tick": 1440}
+  ]
+}

@@ -1,8 +1,10 @@
 # DE_S05_I01: Export events as a Standard MIDI File
 
-_Last updated: 2026-12-17T13:41:10Z_
+_Last updated: 2026-12-29T05:51:37Z_
 
 Opened: 2026-12-17
+Closed: 2026-12-29
+Reason: done - MIDI export
 
 ## Problem
 

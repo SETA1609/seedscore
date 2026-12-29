@@ -20,6 +20,12 @@
     },
     "mix_bus": {
       "$ref": "#/$defs/mixBus"
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cue"
+      }
     }
   },
   "$defs": {
@@ -143,6 +149,24 @@
         },
         "solo": {
           "type": "boolean"
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tick"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
         }
       }
     }

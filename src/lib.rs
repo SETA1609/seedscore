@@ -7,6 +7,9 @@
 //! Load a complete song with [`load_song_from_json`] or [`load_song_from_yaml`].
 //! For versioned references, use [`load_song_from_json_with_packs`] or
 //! [`load_song_from_yaml_with_packs`]. Pass the returned [`Song`] to [`evaluate_song`].
+//! Use [`export_midi`] to produce Standard MIDI File bytes directly from a song.
+//! Format the mixed result with [`timeline_to_json_string`] or [`timeline_to_text_score`].
+//! For named cues and optional milliseconds use [`game_timeline_to_json_string`].
 
 pub mod audibility;
 pub mod engine;
@@ -33,3 +36,13 @@ pub use packs::{
     load_pack_from_json, load_pack_from_yaml, load_song_from_json_with_packs,
     load_song_from_yaml_with_packs, DataPack,
 };
+
+pub mod midi;
+pub use midi::{export_midi, MidiExportError};
+
+pub mod exports;
+pub use exports::{timeline_to_json_string, timeline_to_text_score};
+
+pub mod game;
+pub use game::game_timeline_to_json_string;
+pub use song::Cue;
