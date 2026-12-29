@@ -1,6 +1,6 @@
 # Serialization with serde
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-29T05:53:25Z_
 
 ## The idea
 
@@ -35,3 +35,11 @@ Deserialization accepts any `u8`, so JSON can contain a pitch of 200. Call
 
 All types in `src/model.rs` and `TimedEvent` in `src/engine.rs`; tests
 `track_survives_json_round_trip` and `timed_events_survive_json_round_trip`.
+
+## A versioned export
+
+A format version tells readers which fields and meanings to expect.
+In `src/exports.rs`, `VersionedTimeline` holds the version, tick resolution
+and references to the original track and event slices. These references
+let serde read the rows without copying the whole timeline. The lifetime
+`'timeline` ensures the borrowed rows remain available during serialization.

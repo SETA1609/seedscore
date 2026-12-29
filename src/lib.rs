@@ -8,6 +8,7 @@
 //! For versioned references, use [`load_song_from_json_with_packs`] or
 //! [`load_song_from_yaml_with_packs`]. Pass the returned [`Song`] to [`evaluate_song`].
 //! Use [`export_midi`] to produce Standard MIDI File bytes directly from a song.
+//! Format the mixed result with [`timeline_to_json_string`] or [`timeline_to_text_score`].
 
 pub mod audibility;
 pub mod engine;
