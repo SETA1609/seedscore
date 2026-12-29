@@ -31,6 +31,7 @@ fn build_song_track(name: &str, notes: Vec<Note>, mix: TrackMix) -> SongTrack {
 /// A fixed song using volume, pan, mute, solo and the mix bus.
 fn build_golden_song() -> Song {
     Song {
+        cues: Vec::new(),
         name: "golden song".to_string(),
         tracks: vec![
             build_song_track(

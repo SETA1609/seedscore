@@ -41,3 +41,7 @@ pub use midi::{export_midi, MidiExportError};
 
 pub mod exports;
 pub use exports::{timeline_to_json_string, timeline_to_text_score};
+
+pub mod game;
+pub use game::game_timeline_to_json_string;
+pub use song::Cue;
