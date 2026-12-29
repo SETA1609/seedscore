@@ -1,23 +1,28 @@
-# DE_S05_I03 — game timeline export
+# AR_S10_I01 through QA_S10_I07 — Plan instruments and sound design
 
-_Last updated: 2026-12-29T05:53:42Z_
+_Last updated: 2026-12-29T06:07:01Z_
 
 ## Problem and goal
 
-Games need named markers synchronized with evaluated notes. Include ticks for all consumers and optional millisecond coordinates for a fixed tempo.
+The S04 pack section called `instruments` supplies tracks with patterns.
+S05 exports their notes and mix settings. A composer still cannot assign
+a sound independently of the notes. Record the work needed for a song
+to carry that choice into MIDI and future offline rendering.
 
-## Design and verification
+## Design
 
-Add Cue with a name and a u64 tick to the song model and schema.
-Default missing cues to an empty list and omit empty lists on write.
-Preserve existing file and evaluation goldens. Update Rust fixtures for
-the new field. Validate songs before export and reuse the mixed timeline.
+Schedule S10 before S09 while keeping the existing story identifiers.
+Define seven open issues for assignment, General MIDI, versioned banks,
+MIDI messages, synthesis and sampling descriptions, envelopes and tests.
+Use the S05 defaults as the compatibility baseline.
 
-Sort markers stably by tick. Accept an optional nonzero integer tempo,
-compute absolute times in u128 and subtract rounded endpoints for durations.
-Check a golden game document, schema errors, duplicate markers, missing
-tempo, boundary rounding and large ticks.
+## Verification
+
+Follow the roadmap link, check all seven issue links and verify the
+handoff to S09. Run the repository checks at each step. The story alone
+should fail the roadmap check until its entry and issues are added.
 
 ## Out of scope
 
-Tempo maps, playback, game-specific callbacks and new dependencies.
+This change plans future work. It leaves code, data formats, fixtures
+and current playback behaviour untouched.
