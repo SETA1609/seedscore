@@ -33,3 +33,6 @@ pub use packs::{
     load_pack_from_json, load_pack_from_yaml, load_song_from_json_with_packs,
     load_song_from_yaml_with_packs, DataPack,
 };
+
+pub mod midi;
+pub use midi::{export_midi, MidiExportError};
