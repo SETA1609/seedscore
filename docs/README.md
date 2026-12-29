@@ -1,11 +1,12 @@
 # seedscore documentation
 
-_Last updated: 2026-12-24T03:04:22Z_
+_Last updated: 2026-12-29T05:51:37Z_
 
 - [Architecture](architecture.md): modules, data flow and the determinism contract.
 - [Data model](data-model.md): notes, patterns, tracks, ticks and validation.
 - [Song files](song-files.md) covers the JSON and YAML loaders and validation errors.
 - [Data packs](data-packs.md) explains how to reuse named material.
+- [Export formats](exporters.md) describes the symbolic outputs.
 - [Vision](vision.md): where the project is going.
 - [Mission](mission.md): what we do, for whom, and how we decide.
 - [Roadmap](roadmap.md): project goal, hard criterion and the ordered stories.

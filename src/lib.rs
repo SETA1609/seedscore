@@ -7,6 +7,7 @@
 //! Load a complete song with [`load_song_from_json`] or [`load_song_from_yaml`].
 //! For versioned references, use [`load_song_from_json_with_packs`] or
 //! [`load_song_from_yaml_with_packs`]. Pass the returned [`Song`] to [`evaluate_song`].
+//! Use [`export_midi`] to produce Standard MIDI File bytes directly from a song.
 
 pub mod audibility;
 pub mod engine;
@@ -33,3 +34,6 @@ pub use packs::{
     load_pack_from_json, load_pack_from_yaml, load_song_from_json_with_packs,
     load_song_from_yaml_with_packs, DataPack,
 };
+
+pub mod midi;
+pub use midi::{export_midi, MidiExportError};
