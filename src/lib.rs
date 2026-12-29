@@ -37,3 +37,6 @@ pub use packs::{
 
 pub mod midi;
 pub use midi::{export_midi, MidiExportError};
+
+pub mod exports;
+pub use exports::{timeline_to_json_string, timeline_to_text_score};
