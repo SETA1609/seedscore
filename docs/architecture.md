@@ -1,6 +1,6 @@
 # Architecture
 
-_Last updated: 2026-12-29T05:51:37Z_
+_Last updated: 2026-12-29T05:53:25Z_
 
 seedscore is a Rust library crate with these modules:
 
@@ -15,6 +15,7 @@ seedscore is a Rust library crate with these modules:
 | `audibility` | Which tracks sound, given every mute and solo setting. |
 | `timeline` | The pure `evaluate_song` function that turns a `Song` into one ordered `Timeline`. |
 | `midi` | Encode a validated song as a type 1 Standard MIDI File. |
+| `exports` | Format a mixed timeline as versioned JSON or a text score. |
 
 ## Data flow
 
