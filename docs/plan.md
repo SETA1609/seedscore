@@ -1,22 +1,21 @@
-# DE_S05_I01 — MIDI export
+# DE_S05_I02 — JSON and text exports
 
-_Last updated: 2026-12-29T05:46:23Z_
+_Last updated: 2026-12-29T05:51:59Z_
 
 ## Problem and goal
 
-DAWs need a Standard MIDI File. Return deterministic format 1 bytes from a validated song so callers can save the result anywhere.
+Consumers need a stable machine-readable stream and a score they can diff line by line. Both should describe the same evaluated timeline.
 
 ## Design and verification
 
-Write the engine PPQ and one chunk per source track. Keep silenced slots
-as end markers only. Give each audible track its own channel and emit
-effective volume and pan before its notes. Encode rests in delta times
-and preserve trailing silence. Use a single empty chunk for an empty song.
-Report invalid songs, excess channels and unrepresentable sizes.
+Add two pure formatters. Version 1 JSON includes the tick resolution,
+the ordered track mixes and the events. Keep the existing unversioned
+serialization unchanged. Use decimal, right-aligned fields with room for
+the largest representable value in each text column.
 
-Check the example song against a hand-encoded binary fixture. Exercise
-timing boundaries, silence, invalid inputs and repeatability.
+Compare both formats with fixed files and cover empty and sparse inputs,
+wide numbers, simultaneous events and deterministic ordering.
 
 ## Out of scope
 
-Audio rendering, file I/O, tempo maps and instrument assignment.
+Song evaluation changes, file I/O and real-time conversion.
