@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-29T05:55:18Z_
+_Last updated: 2026-12-29T06:08:05Z_
 
 ## Project goal
 
@@ -40,7 +40,8 @@ Each story lists its issues; each issue is a file in `issues/open/` or
 | 6 | [S06 Seeds and generation](../stories/S06-seeds-and-generation.md) | next | Seeded RNG and generative helpers |
 | 7 | [S07 Interfaces](../stories/S07-interfaces.md) | planned | Scripting, REPL, optional Ratatui TUI and MCP tools |
 | 8 | [S08 Stable library API](../stories/S08-stable-library-api.md) | planned | A versioned API for external consumers |
-| 9 | [S09 Audio rendering](../stories/S09-audio-rendering.md) | planned | Offline WAV and MP3, outside guideline tests |
+| 9 | [S10 Instruments and sound design](../stories/S10-instruments-and-sound-design.md) | planned | Assign sounds to tracks, select MIDI instruments and describe synths, samples and envelopes |
+| 10 | [S09 Audio rendering](../stories/S09-audio-rendering.md) | planned | Offline WAV and MP3, outside guideline tests |
 
 ## Out of scope
 
