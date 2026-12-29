@@ -1,6 +1,6 @@
 # seedscore
 
-_Last updated: 2026-12-29T05:55:18Z_
+_Last updated: 2026-12-29T06:08:18Z_
 
 seedscore is a deterministic Rust music engine for humans and agents.
 Describe a track with MIDI pitches, velocities, rests and durations in
@@ -44,3 +44,11 @@ For games, add [named cues](examples/cues.json) to a song and call
 for ticks and milliseconds at 120 BPM. Use `None` for ticks alone.
 Song files can omit cues. Existing Rust `Song` literals need a
 `cues: Vec::new()` field if there are no markers.
+
+## Planned instrument support
+
+Today a pack's `instruments` section supplies tracks with patterns.
+[S10 Instruments and sound design](stories/S10-instruments-and-sound-design.md)
+will let a track select its sound independently of its notes. The
+[offline renderer](stories/S09-audio-rendering.md) will use those choices
+when producing audio.
