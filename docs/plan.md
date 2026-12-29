@@ -1,21 +1,23 @@
-# DE_S05_I02 — JSON and text exports
+# DE_S05_I03 — game timeline export
 
-_Last updated: 2026-12-29T05:51:59Z_
+_Last updated: 2026-12-29T05:53:42Z_
 
 ## Problem and goal
 
-Consumers need a stable machine-readable stream and a score they can diff line by line. Both should describe the same evaluated timeline.
+Games need named markers synchronized with evaluated notes. Include ticks for all consumers and optional millisecond coordinates for a fixed tempo.
 
 ## Design and verification
 
-Add two pure formatters. Version 1 JSON includes the tick resolution,
-the ordered track mixes and the events. Keep the existing unversioned
-serialization unchanged. Use decimal, right-aligned fields with room for
-the largest representable value in each text column.
+Add Cue with a name and a u64 tick to the song model and schema.
+Default missing cues to an empty list and omit empty lists on write.
+Preserve existing file and evaluation goldens. Update Rust fixtures for
+the new field. Validate songs before export and reuse the mixed timeline.
 
-Compare both formats with fixed files and cover empty and sparse inputs,
-wide numbers, simultaneous events and deterministic ordering.
+Sort markers stably by tick. Accept an optional nonzero integer tempo,
+compute absolute times in u128 and subtract rounded endpoints for durations.
+Check a golden game document, schema errors, duplicate markers, missing
+tempo, boundary rounding and large ticks.
 
 ## Out of scope
 
-Song evaluation changes, file I/O and real-time conversion.
+Tempo maps, playback, game-specific callbacks and new dependencies.
