@@ -1,6 +1,6 @@
 # Ticks and PPQ
 
-_Last updated: 2026-12-17T13:23:23Z_
+_Last updated: 2026-12-29T05:55:18Z_
 
 ## The idea
 
@@ -33,3 +33,16 @@ when tempo is applied for playback.
 
 `src/model.rs` (`TICKS_PER_QUARTER_NOTE`, `Note::duration_ticks`) and
 `src/engine.rs` (`current_tick` in `evaluate`).
+
+## Converting ticks for games
+
+At a constant tempo, a minute contains `tempo_bpm × PPQ` ticks and
+60,000 milliseconds. In `src/game.rs` the timestamp is the integer
+quotient of `tick × 60,000` divided by `tempo_bpm × PPQ`. Widening
+to `u128` before multiplying keeps the largest possible tick exact.
+
+At 120 BPM a tick takes just over half a millisecond. Ticks 1 and 2
+fall in milliseconds 0 and 1. A note between them spans one millisecond
+on that clock, even though converting its length of one tick directly
+would give zero. Subtracting the rounded endpoints keeps adjacent notes
+and markers in sync.

@@ -1,6 +1,6 @@
 # Data model
 
-_Last updated: 2026-12-24T03:04:22Z_
+_Last updated: 2026-12-29T05:55:18Z_
 
 ## Model type
 
@@ -9,7 +9,7 @@ apart is what lets the logical model be strict while the JSON stays simple.
 
 | Level | Kind of model | What it is here |
 | --- | --- | --- |
-| Conceptual | Entity-relationship, in plain words | A song has ordered tracks; a track plays notes in order; a mix places a track; evaluating a song yields a timeline. |
+| Conceptual | Entity-relationship, in plain words | A song has ordered tracks and named cues; a track plays notes in order; a mix places a track; evaluating a song yields a timeline. |
 | Logical | **Relational, third normal form** | The ER diagram below: tables, keys and functional dependencies with no redundancy. The reference for every schema and data file (S04). |
 | Physical | **Hierarchical / document** | Nested Rust structs serialized to JSON with serde. A `Song` owns its tracks, a track owns its notes, so owned parts are embedded and list order is the order column. This JSON shape is the public contract. |
 | Output | **Derived read model** | `TimedEvent` and `Timeline` are computed by pure functions from a song, are never edited and are never stored. They are ordered event lists (a time series). |
@@ -30,7 +30,12 @@ classDiagram
     +String name
     +Vec~SongTrack~ tracks
     +MixBus mix_bus
+    +Vec~Cue~ cues
     +validate() Result
+  }
+  class Cue {
+    +String name
+    +u64 tick
   }
   class SongTrack {
     +Track track
@@ -91,6 +96,7 @@ classDiagram
     +u8 pitch
     +u8 velocity
   }
+  Song "1" *-- "0..*" Cue : cues
   Song "1" *-- "0..*" SongTrack : tracks
   Song "1" *-- "1" MixBus : mix_bus
   SongTrack "1" *-- "1" Track : track
@@ -110,7 +116,7 @@ classDiagram
 
 The relational model in third normal form. The code matches it except where the next section says otherwise. `PK` is a
 primary key, `FK` a foreign key. A `Vec` becomes a child table whose key
-ends in the position of the element (`track_index`, `note_index`).
+ends in the position of the element (`track_index`, `note_index` or `cue_index`).
 Songs, tracks and events have no stored id in Rust: a value's place in its
 list is its identity, so `song_id`, `track_id` and `event_index` exist only
 in this logical model.
@@ -126,6 +132,7 @@ value in every row. The structs and the JSON therefore do not contain it.
 
 ```mermaid
 erDiagram
+  SONG ||--o{ CUE : "marks"
   SONG ||--o{ SONG_TRACK : "has, in order"
   SONG_TRACK }o--|| TRACK : "plays"
   TRACK ||--o{ NOTE : "contains, in order"
@@ -138,6 +145,12 @@ erDiagram
     string name
     int bus_volume "0..127"
     int bus_pan "-64..63"
+  }
+  CUE {
+    int song_id PK, FK
+    int cue_index PK "source order"
+    string name
+    int tick
   }
   TRACK {
     int track_id PK
@@ -192,6 +205,7 @@ on `NOTE`; it is the sum of the durations before it and is computed by
 | Entity | Key | Functional dependencies |
 | --- | --- | --- |
 | `SONG` | `song_id` | `song_id` -> `name`, `bus_volume`, `bus_pan` |
+| `CUE` | (`song_id`, `cue_index`) | (`song_id`, `cue_index`) -> `name`, `tick` |
 | `TRACK` | `track_id` | `track_id` -> `name` |
 | `NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `duration_ticks` |
 | `SOUNDING_NOTE` | (`track_id`, `note_index`) | (`track_id`, `note_index`) -> `pitch`, `velocity` |
@@ -208,7 +222,7 @@ other determinant.
   not stored in a column: a pattern's notes are rows of `NOTE` ordered by
   `note_index`, a song's tracks are rows of `SONG_TRACK` ordered by
   `track_index`.
-- **Second normal form.** Where a key has two columns (`NOTE`,
+- **Second normal form.** Where a key has two columns (`CUE`, `NOTE`,
   `SOUNDING_NOTE`, `SONG_TRACK`, `TIMELINE_TRACK`, `TIMELINE_EVENT`), every
   other column depends on both of them, not on one: a duration belongs to
   *this note of this track*, a mix to *this track of this song*, an
@@ -273,8 +287,8 @@ per pitched note. Rests emit nothing but move the start of the next note.
 
 ## Song and timeline
 
-A `Song` is a `name`, an ordered list of `SongTrack { track, mix }` and a
-`MixBus`. A track's position in the list is its **track index**.
+A `Song` is a `name`, an ordered list of `SongTrack { track, mix }`, a
+`MixBus` and an ordered list of `Cue { name, tick }` markers. A track's position in the list is its **track index**.
 `evaluate_song(&Song) -> Timeline` evaluates every track with `evaluate`,
 tags each event with its track index and merges them into one list ordered
 by start tick, then track index, then pitch. The sort is stable, so events
@@ -357,3 +371,11 @@ A pack is identified by its name and version. A member is identified
 by its pack, section and name. These identifiers belong to the source
 document. The resulting `Song` owns its content and carries no external
 references into evaluation.
+
+## Cue identity
+
+A cue belongs to a song. Its position in the source list distinguishes
+even two markers with the same name and tick. The game exporter sorts by
+tick while preserving that order for ties. Cues leave the evaluated
+timeline unchanged. Millisecond positions depend on the selected tempo
+and are calculated only for the [game export](exporters.md#game-timeline).

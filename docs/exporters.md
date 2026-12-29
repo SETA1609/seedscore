@@ -1,6 +1,6 @@
 # Export formats
 
-_Last updated: 2026-12-29T05:53:25Z_
+_Last updated: 2026-12-29T05:55:18Z_
 
 The exporters return data in memory. Callers handle file and device I/O.
 
@@ -55,3 +55,34 @@ duration in ticks (10), MIDI pitch (3) and velocity (3). Fields are
 right-aligned with one separating space. Each row ends with LF. There
 is no header, so an empty score is an empty string. Compare the
 [example score](../tests/golden/score.txt) with the JSON stream above.
+
+## Game timeline
+
+```rust
+use seedscore::{game_timeline_to_json_string, load_song_from_json};
+use std::num::NonZeroU32;
+
+let song = load_song_from_json(include_str!("../examples/cues.json"))?;
+let game = game_timeline_to_json_string(&song, NonZeroU32::new(120))?;
+assert_eq!(game, include_str!("../tests/golden/game_timeline.json").trim_end());
+Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The game exporter validates and evaluates the song. In addition to
+the [version 1 timeline](#mixed-timeline-json), it returns a `cues` array
+ordered by tick. Markers at the same tick retain source order. Names can
+repeat. A marker can appear before, during or after the last note, even
+in a song with no audible tracks.
+
+Pass `None` for tick coordinates alone. With a positive integer tempo in
+quarter notes per minute, the document adds `tempo_bpm`, each cue gains
+`time_ms`, and events gain `start_ms` and `duration_ms`. In the
+[example](../examples/cues.json), both markers at tick 1440 coincide with
+the second note at 750 ms. See [the full result](../tests/golden/game_timeline.json)
+and [how the rounding works](theory/ticks-and-ppq.md).
+
+Validate a user-entered tempo before calling the exporter.
+`NonZeroU32::new(0)` returns `None`, which selects tick-only output.
+Consumers reading very large times should use a JSON parser that retains
+large integers exactly. A cue at the maximum tick can exceed 64 bits in
+milliseconds at slow tempos.
